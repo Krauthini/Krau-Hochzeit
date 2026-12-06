@@ -10,27 +10,23 @@ import TaskForm from "./TaskForm";
 import TaskList from "./TaskList";
 
 export default function TasksPage() {
-  const { tasks, setTasks } = useAppData();
+  const { tasks, taskActions } = useAppData();
   // "new" opens an empty form, a task opens it for editing, null is closed.
   const [editing, setEditing] = useState<Task | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
 
   function saveTask(input: TaskInput) {
-    if (editing === "new") {
-      setTasks((prev) => [...prev, { id: crypto.randomUUID(), ...input }]);
-    } else if (editing) {
-      const id = editing.id;
-      setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, ...input } : task)));
-    }
+    if (editing === "new") taskActions.add(input);
+    else if (editing) taskActions.update(editing.id, input);
     setEditing(null);
   }
 
   function changeStatus(id: string, status: TaskStatus) {
-    setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, status } : task)));
+    taskActions.update(id, { status });
   }
 
   function removeTask(id: string) {
-    setTasks((prev) => prev.filter((task) => task.id !== id));
+    taskActions.remove(id);
   }
 
   // Tasks with notes need confirmation (AGENTS.md section 29). Empty ones go right away.

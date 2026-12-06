@@ -10,7 +10,6 @@ import DashboardPage from "./features/dashboard/DashboardPage";
 import FeedbackPage from "./features/feedback/FeedbackPage";
 import GuestsPage from "./features/guests/GuestsPage";
 import InboxPage from "./features/inbox/InboxPage";
-import InboxProvider from "./features/inbox/InboxProvider";
 import SettingsPage from "./features/settings/SettingsPage";
 import TasksPage from "./features/tasks/TasksPage";
 import VendorsPage from "./features/vendors/VendorsPage";
@@ -66,43 +65,34 @@ function AppRoutes() {
         </main>
       );
     case "ready":
-      return (
-        <BrowserRouter>
-          <Routes>
-            <Route element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="tasks" element={<TasksPage />} />
-              <Route path="guests" element={<GuestsPage />} />
-              <Route path="vendors" element={<VendorsPage />} />
-              <Route path="budget" element={<BudgetPage />} />
-              <Route path="inbox" element={<InboxPage />} />
-              <Route path="feedback" element={<FeedbackPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="weddings/new" element={<NewWeddingPage />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      );
+      // The key remounts everything when another wedding is opened, so data of different
+      // weddings never mixes.
+      return auth.weddingId ? (
+        <AppDataProvider key={auth.weddingId} weddingId={auth.weddingId}>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<AppLayout />}>
+                <Route index element={<DashboardPage />} />
+                <Route path="tasks" element={<TasksPage />} />
+                <Route path="guests" element={<GuestsPage />} />
+                <Route path="vendors" element={<VendorsPage />} />
+                <Route path="budget" element={<BudgetPage />} />
+                <Route path="inbox" element={<InboxPage />} />
+                <Route path="feedback" element={<FeedbackPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="weddings/new" element={<NewWeddingPage />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AppDataProvider>
+      ) : null;
   }
-}
-
-// The key remounts the data providers when another wedding is opened, so one wedding's
-// in-memory data never shows up in another.
-function WeddingScope() {
-  const { weddingId } = useAuth();
-  return (
-    <AppDataProvider key={weddingId ?? "none"}>
-      <InboxProvider>
-        <AppRoutes />
-      </InboxProvider>
-    </AppDataProvider>
-  );
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <WeddingScope />
+      <AppRoutes />
     </AuthProvider>
   );
 }

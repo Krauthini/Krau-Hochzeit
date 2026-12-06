@@ -1,35 +1,156 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import Button from "../components/Button";
+import { useAuth } from "../features/auth/authContext";
+import { InboxContext, type InboxContextValue } from "../features/inbox/InboxContext";
+import { requireSupabase } from "../lib/supabase";
+import { useWeddingRows, type LoadStatus } from "../lib/useWeddingRows";
 import type { BudgetEntry } from "../types/budget";
 import type { Guest } from "../types/guest";
+import type { InboxItem } from "../types/inbox";
 import type { Task } from "../types/task";
 import type { Vendor } from "../types/vendor";
 import type { Wedding } from "../types/wedding";
 import { AppDataContext, type AppData } from "./appData";
 
-// ponytail: all wedding data is kept in memory here, above the routes, so it
-// survives navigation. It is lost on reload until the Supabase layer replaces it.
-export default function AppDataProvider({ children }: { children: ReactNode }) {
+interface WeddingRow {
+  name: string;
+  wedding_date: string | null;
+  location_region: string;
+  budget_target: number | string | null;
+}
+
+const SAVE_ERROR = "Die Änderung konnte gerade nicht gespeichert werden. Bitte versuche es erneut.";
+
+function FullPageMessage({ children }: { children: ReactNode }) {
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center text-stone-600">
+      {children}
+    </main>
+  );
+}
+
+// Loads all data of ONE wedding from Supabase and keeps it in sync. It is remounted (via key)
+// when another wedding is opened, so data of different weddings never mixes.
+export default function AppDataProvider({ weddingId, children }: { weddingId: string; children: ReactNode }) {
+  const { reloadWeddings } = useAuth();
+  const [saveError, setSaveError] = useState(false);
+  const reportSaveError = () => setSaveError(true);
+
+  const tasks = useWeddingRows<Task>("tasks", weddingId, reportSaveError);
+  const guests = useWeddingRows<Guest>("guests", weddingId, reportSaveError);
+  const vendors = useWeddingRows<Vendor>("vendors", weddingId, reportSaveError);
+  const budget = useWeddingRows<BudgetEntry>("budget_items", weddingId, reportSaveError);
+  const inbox = useWeddingRows<InboxItem>("inbox_items", weddingId, reportSaveError);
+
   const [wedding, setWedding] = useState<Wedding>({ name: "", date: null, region: "" });
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [guests, setGuests] = useState<Guest[]>([]);
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [budgetEntries, setBudgetEntries] = useState<BudgetEntry[]>([]);
   const [budgetTarget, setBudgetTarget] = useState<number | null>(null);
+  const [weddingStatus, setWeddingStatus] = useState<LoadStatus>("loading");
+
+  useEffect(() => {
+    let active = true;
+    requireSupabase()
+      .from("weddings")
+      .select("name, wedding_date, location_region, budget_target")
+      .eq("id", weddingId)
+      .single()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data) {
+          console.error("Could not load wedding", error);
+          setWeddingStatus("error");
+          return;
+        }
+        const row = data as WeddingRow;
+        setWedding({ name: row.name, date: row.wedding_date, region: row.location_region });
+        setBudgetTarget(row.budget_target === null ? null : Number(row.budget_target));
+        setWeddingStatus("ready");
+      });
+    return () => {
+      active = false;
+    };
+  }, [weddingId]);
+
+  async function updateWeddingRow(patch: Record<string, unknown>): Promise<boolean> {
+    const { error } = await requireSupabase().from("weddings").update(patch).eq("id", weddingId);
+    if (error) {
+      console.error("Could not save wedding", error);
+      setSaveError(true);
+    }
+    return !error;
+  }
+
+  const statuses = [tasks, guests, vendors, budget, inbox].map((part) => part.status);
+  statuses.push(weddingStatus);
+  if (statuses.includes("error")) {
+    return (
+      <FullPageMessage>
+        <p>Die Daten konnten gerade nicht geladen werden.</p>
+        {/* ponytail: a reload retries everything; per-table retry is not worth the code. */}
+        <Button onClick={() => window.location.reload()}>Erneut versuchen</Button>
+      </FullPageMessage>
+    );
+  }
+  if (statuses.includes("loading")) {
+    return <FullPageMessage>Wird geladen …</FullPageMessage>;
+  }
 
   const value: AppData = {
     wedding,
-    setWedding,
-    tasks,
-    setTasks,
-    guests,
-    setGuests,
-    vendors,
-    setVendors,
-    budgetEntries,
-    setBudgetEntries,
+    saveWedding: async (next) => {
+      const saved = await updateWeddingRow({
+        name: next.name,
+        wedding_date: next.date,
+        location_region: next.region,
+      });
+      if (saved) {
+        setWedding(next);
+        // The wedding switcher shows the name, so refresh that list too.
+        void reloadWeddings().catch((caught: unknown) => console.error("Could not refresh weddings", caught));
+      }
+      return saved;
+    },
+    tasks: tasks.rows,
+    taskActions: tasks.actions,
+    guests: guests.rows,
+    guestActions: guests.actions,
+    vendors: vendors.rows,
+    vendorActions: vendors.actions,
+    budgetEntries: budget.rows,
+    budgetActions: budget.actions,
     budgetTarget,
-    setBudgetTarget,
+    saveBudgetTarget: (target) => {
+      const previous = budgetTarget;
+      setBudgetTarget(target);
+      void updateWeddingRow({ budget_target: target }).then((saved) => {
+        if (!saved) setBudgetTarget(previous);
+      });
+    },
   };
 
-  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
+  const inboxValue: InboxContextValue = {
+    openItems: inbox.rows.filter((item) => item.processed_at === null),
+    addItem: (input) =>
+      inbox.actions.add({ ...input, created_at: new Date().toISOString(), processed_at: null }),
+    markDone: (id) => inbox.actions.update(id, { processed_at: new Date().toISOString() }),
+    removeItem: inbox.actions.remove,
+  };
+
+  return (
+    <AppDataContext.Provider value={value}>
+      <InboxContext.Provider value={inboxValue}>
+        {saveError && (
+          <div
+            role="alert"
+            className="fixed inset-x-3 top-3 z-50 mx-auto flex max-w-md items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 shadow-lg"
+          >
+            <p className="flex-1">{SAVE_ERROR}</p>
+            <button type="button" className="font-medium underline" onClick={() => setSaveError(false)}>
+              Schließen
+            </button>
+          </div>
+        )}
+        {children}
+      </InboxContext.Provider>
+    </AppDataContext.Provider>
+  );
 }

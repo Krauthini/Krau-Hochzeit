@@ -7,17 +7,16 @@ import { useAuth } from "../auth/authContext";
 import AddMemberForm from "../weddings/AddMemberForm";
 
 export default function SettingsPage() {
-  const { wedding, setWedding } = useAppData();
+  const { wedding, saveWedding } = useAppData();
   const auth = useAuth();
   const [name, setName] = useState(wedding.name);
   const [date, setDate] = useState(wedding.date ?? "");
   const [region, setRegion] = useState(wedding.region);
   const [saved, setSaved] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setWedding({ name: name.trim(), date: date || null, region: region.trim() });
-    setSaved(true);
+    setSaved(await saveWedding({ name: name.trim(), date: date || null, region: region.trim() }));
   }
 
   return (

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { formatEuro } from "../../utils/format";
 import type { BudgetSummary } from "./budgetSummary";
 
@@ -7,6 +8,15 @@ interface BudgetSummaryPanelProps {
 }
 
 export default function BudgetSummaryPanel({ summary, onTargetChange }: BudgetSummaryPanelProps) {
+  // The target is saved when the field loses focus, not on every keystroke.
+  const [draft, setDraft] = useState(summary.target === null ? "" : String(summary.target));
+
+  function commitTarget() {
+    const next = draft === "" ? null : Math.max(0, Number(draft));
+    if (next !== null && !Number.isFinite(next)) return;
+    if (next !== summary.target) onTargetChange(next);
+  }
+
   const tiles = [
     { label: "Geplant", value: formatEuro(summary.planned) },
     { label: "Fest zugesagt", value: formatEuro(summary.committed) },
@@ -28,10 +38,11 @@ export default function BudgetSummaryPanel({ summary, onTargetChange }: BudgetSu
           min={0}
           step="0.01"
           aria-label="Gesamtbudget"
-          value={summary.target ?? ""}
-          onChange={(event) => {
-            const raw = event.target.value;
-            onTargetChange(raw === "" ? null : Number(raw));
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commitTarget}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
           }}
           className="w-full border-0 border-b border-stone-200 bg-transparent p-0 font-serif text-2xl focus:border-accent focus:outline-none focus:ring-0"
         />

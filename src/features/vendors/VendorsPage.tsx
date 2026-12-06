@@ -16,28 +16,24 @@ import VendorCard from "./VendorCard";
 import VendorForm from "./VendorForm";
 
 export default function VendorsPage() {
-  const { vendors, setVendors } = useAppData();
+  const { vendors, vendorActions } = useAppData();
   // "new" opens an empty form, a vendor opens it for editing, null is closed.
   const [editing, setEditing] = useState<Vendor | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Vendor | null>(null);
   const [typeFilter, setTypeFilter] = useState<VendorType | "all">("all");
 
   function saveVendor(input: VendorInput) {
-    if (editing === "new") {
-      setVendors((prev) => [...prev, { id: crypto.randomUUID(), ...input }]);
-    } else if (editing) {
-      const id = editing.id;
-      setVendors((prev) => prev.map((vendor) => (vendor.id === id ? { ...vendor, ...input } : vendor)));
-    }
+    if (editing === "new") vendorActions.add(input);
+    else if (editing) vendorActions.update(editing.id, input);
     setEditing(null);
   }
 
   function changeStatus(id: string, status: VendorStatus) {
-    setVendors((prev) => prev.map((vendor) => (vendor.id === id ? { ...vendor, status } : vendor)));
+    vendorActions.update(id, { status });
   }
 
   function removeVendor(id: string) {
-    setVendors((prev) => prev.filter((vendor) => vendor.id !== id));
+    vendorActions.remove(id);
   }
 
   // Deleting a vendor always asks first (AGENTS.md section 29).

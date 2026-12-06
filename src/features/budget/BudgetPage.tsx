@@ -14,26 +14,22 @@ import { groupByCategory, summarizeBudget } from "./budgetSummary";
 export default function BudgetPage() {
   const {
     budgetEntries: entries,
-    setBudgetEntries: setEntries,
+    budgetActions,
     budgetTarget: target,
-    setBudgetTarget: setTarget,
+    saveBudgetTarget,
   } = useAppData();
   // "new" opens an empty form, an entry opens it for editing, null is closed.
   const [editing, setEditing] = useState<BudgetEntry | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<BudgetEntry | null>(null);
 
   function saveEntry(input: BudgetEntryInput) {
-    if (editing === "new") {
-      setEntries((prev) => [...prev, { id: crypto.randomUUID(), ...input }]);
-    } else if (editing) {
-      const id = editing.id;
-      setEntries((prev) => prev.map((entry) => (entry.id === id ? { ...entry, ...input } : entry)));
-    }
+    if (editing === "new") budgetActions.add(input);
+    else if (editing) budgetActions.update(editing.id, input);
     setEditing(null);
   }
 
   function removeEntry(id: string) {
-    setEntries((prev) => prev.filter((entry) => entry.id !== id));
+    budgetActions.remove(id);
   }
 
   // Deleting a budget entry always asks first.
@@ -53,7 +49,7 @@ export default function BudgetPage() {
         action={entries.length > 0 && <Button onClick={() => setEditing("new")}>Neuer Posten</Button>}
       />
 
-      <BudgetSummaryPanel summary={summary} onTargetChange={setTarget} />
+      <BudgetSummaryPanel summary={summary} onTargetChange={saveBudgetTarget} />
 
       {entries.length === 0 ? (
         <div className="mt-8">

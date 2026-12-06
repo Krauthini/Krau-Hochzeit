@@ -1,4 +1,5 @@
-import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
+import { createContext, useContext } from "react";
+import type { RowActions } from "../lib/useWeddingRows";
 import type { BudgetEntry } from "../types/budget";
 import type { Guest } from "../types/guest";
 import type { Task } from "../types/task";
@@ -7,17 +8,18 @@ import type { Wedding } from "../types/wedding";
 
 export interface AppData {
   wedding: Wedding;
-  setWedding: Dispatch<SetStateAction<Wedding>>;
+  /** Saves the wedding settings. Resolves to false if saving failed. */
+  saveWedding: (wedding: Wedding) => Promise<boolean>;
   tasks: Task[];
-  setTasks: Dispatch<SetStateAction<Task[]>>;
+  taskActions: RowActions<Task>;
   guests: Guest[];
-  setGuests: Dispatch<SetStateAction<Guest[]>>;
+  guestActions: RowActions<Guest>;
   vendors: Vendor[];
-  setVendors: Dispatch<SetStateAction<Vendor[]>>;
+  vendorActions: RowActions<Vendor>;
   budgetEntries: BudgetEntry[];
-  setBudgetEntries: Dispatch<SetStateAction<BudgetEntry[]>>;
+  budgetActions: RowActions<BudgetEntry>;
   budgetTarget: number | null;
-  setBudgetTarget: Dispatch<SetStateAction<number | null>>;
+  saveBudgetTarget: (target: number | null) => void;
 }
 
 export const AppDataContext = createContext<AppData | null>(null);

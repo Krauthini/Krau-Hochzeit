@@ -13,28 +13,24 @@ import GuestTable from "./GuestTable";
 import { guestName, sortGuests, summarizeGuests } from "./guestStats";
 
 export default function GuestsPage() {
-  const { guests, setGuests } = useAppData();
+  const { guests, guestActions } = useAppData();
   // "new" opens an empty form, a guest opens it for editing, null is closed.
   const [editing, setEditing] = useState<Guest | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Guest | null>(null);
   const [query, setQuery] = useState("");
 
   function saveGuest(input: GuestInput) {
-    if (editing === "new") {
-      setGuests((prev) => [...prev, { id: crypto.randomUUID(), ...input }]);
-    } else if (editing) {
-      const id = editing.id;
-      setGuests((prev) => prev.map((guest) => (guest.id === id ? { ...guest, ...input } : guest)));
-    }
+    if (editing === "new") guestActions.add(input);
+    else if (editing) guestActions.update(editing.id, input);
     setEditing(null);
   }
 
   function changeRsvp(id: string, rsvp_status: RsvpStatus) {
-    setGuests((prev) => prev.map((guest) => (guest.id === id ? { ...guest, rsvp_status } : guest)));
+    guestActions.update(id, { rsvp_status });
   }
 
   function removeGuest(id: string) {
-    setGuests((prev) => prev.filter((guest) => guest.id !== id));
+    guestActions.remove(id);
   }
 
   // Deleting a guest always asks first (AGENTS.md section 29).
