@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import banner from "../../assets/krau-hochzeit-banner.png";
 import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
 import { supabase } from "../../lib/supabase";
@@ -34,7 +35,9 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
       <section className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-        <h1 className="font-serif text-2xl">Hochzeitsplaner</h1>
+        <h1>
+          <img src={banner} alt="Krau-Hochzeit" className="w-full" />
+        </h1>
 
         <form onSubmit={signIn} className="mt-6 flex flex-col gap-4">
           <Field label="E-Mail">

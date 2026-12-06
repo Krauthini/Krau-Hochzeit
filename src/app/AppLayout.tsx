@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
 import { Plus } from "lucide-react";
+import banner from "../assets/krau-hochzeit-banner.png";
 import Button from "../components/Button";
 import QuickAddDialog from "../features/inbox/QuickAddDialog";
 import WeddingSwitcher from "../features/weddings/WeddingSwitcher";
@@ -32,7 +33,7 @@ export default function AppLayout() {
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-stone-200 bg-white p-4 md:flex">
-        <div className="px-3 py-2 font-serif text-xl">Hochzeitsplaner</div>
+        <img src={banner} alt="Krau-Hochzeit" className="w-full" />
         <WeddingSwitcher className="mt-2 w-full" />
         <Button className="mt-4 w-full" onClick={() => setQuickAddOpen(true)}>
           <Plus size={16} aria-hidden="true" />
@@ -52,8 +53,8 @@ export default function AppLayout() {
       {/* Mobile header */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="font-serif text-lg">Hochzeitsplaner</span>
-          <WeddingSwitcher className="min-w-0 max-w-32" />
+          <img src={banner} alt="Krau-Hochzeit" className="h-9 w-auto shrink-0" />
+          <WeddingSwitcher className="min-w-0 max-w-24" />
         </div>
         <div className="flex gap-1">
           {SECONDARY_NAV.map((item) => {
