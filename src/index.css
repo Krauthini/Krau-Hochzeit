@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --font-serif: Georgia, "Times New Roman", serif;
+  --color-accent: #8c6a55;
+}
+
 body {
   @apply bg-stone-50 text-stone-800 antialiased;
 }
