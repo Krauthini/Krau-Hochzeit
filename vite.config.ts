@@ -11,7 +11,7 @@ export default defineConfig({
     VitePWA({
       // New versions install in the background and apply on the next visit.
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      includeAssets: ["favicon.png", "apple-touch-icon.png"],
       manifest: {
         name: "Hochzeitsplaner",
         short_name: "Hochzeit",
