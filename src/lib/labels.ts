@@ -1,0 +1,43 @@
+import type {
+  Owner,
+  TaskCategory,
+  TaskPriority,
+  TaskStatus,
+} from "../types/task";
+
+// German UI labels. Keys stay English, see AGENTS.md section 20.
+
+export const STATUS_LABELS: Record<TaskStatus, string> = {
+  open: "Offen",
+  next: "Als Nächstes",
+  in_progress: "In Arbeit",
+  waiting: "Wartet",
+  done: "Erledigt",
+};
+
+// Generic on purpose: the app must not hard-code the partners' names.
+export const OWNER_LABELS: Record<Owner, string> = {
+  partner_1: "Partner 1",
+  partner_2: "Partner 2",
+  both: "Beide",
+};
+
+export const PRIORITY_LABELS: Record<TaskPriority, string> = {
+  low: "Niedrig",
+  normal: "Normal",
+  high: "Hoch",
+};
+
+export const CATEGORY_LABELS: Record<TaskCategory, string> = {
+  venue: "Location",
+  ceremony: "Trauung",
+  catering: "Catering",
+  music: "Musik",
+  photo: "Fotos",
+  outfit: "Outfit",
+  decoration: "Dekoration",
+  invitations: "Einladungen",
+  travel: "Anreise & Unterkunft",
+  admin: "Behörden & Papiere",
+  other: "Sonstiges",
+};
