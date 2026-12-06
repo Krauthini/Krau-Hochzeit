@@ -8,10 +8,23 @@ export type AuthStatus =
   | "no_wedding"
   | "ready";
 
+export interface WeddingSummary {
+  id: string;
+  name: string;
+}
+
 export interface AuthValue {
   status: AuthStatus;
   email: string | null;
+  /** Platform admins see every wedding. */
+  isAdmin: boolean;
+  /** Weddings this account can open: its own, or all of them for admins. */
+  weddings: WeddingSummary[];
+  /** The wedding currently open, or null when there is none. */
   weddingId: string | null;
+  selectWedding: (id: string) => void;
+  /** Reloads the wedding list, e.g. after creating one, and optionally opens it. */
+  reloadWeddings: (selectId?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 

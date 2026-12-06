@@ -14,6 +14,8 @@ import InboxProvider from "./features/inbox/InboxProvider";
 import SettingsPage from "./features/settings/SettingsPage";
 import TasksPage from "./features/tasks/TasksPage";
 import VendorsPage from "./features/vendors/VendorsPage";
+import CreateWeddingForm from "./features/weddings/CreateWeddingForm";
+import NewWeddingPage from "./features/weddings/NewWeddingPage";
 
 function Message({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
@@ -45,15 +47,23 @@ function AppRoutes() {
       return <LoginPage />;
     case "no_wedding":
       return (
-        <Message
-          action={
-            <button type="button" className="text-sm text-accent hover:underline" onClick={auth.signOut}>
+        <main className="flex min-h-dvh items-center justify-center p-6">
+          <section className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+            <h1 className="font-serif text-2xl">Willkommen</h1>
+            <p className="mb-6 mt-2 text-sm text-stone-600">
+              Lege eure Hochzeit an. Danach kannst du deinen Partner oder deine Partnerin in den
+              Einstellungen hinzufügen.
+            </p>
+            <CreateWeddingForm />
+            <button
+              type="button"
+              className="mt-4 text-sm text-stone-500 hover:underline"
+              onClick={auth.signOut}
+            >
               Abmelden
             </button>
-          }
-        >
-          Dein Konto ist noch keiner Hochzeit zugeordnet.
-        </Message>
+          </section>
+        </main>
       );
     case "ready":
       return (
@@ -68,6 +78,7 @@ function AppRoutes() {
               <Route path="inbox" element={<InboxPage />} />
               <Route path="feedback" element={<FeedbackPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="weddings/new" element={<NewWeddingPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
@@ -75,14 +86,23 @@ function AppRoutes() {
   }
 }
 
+// The key remounts the data providers when another wedding is opened, so one wedding's
+// in-memory data never shows up in another.
+function WeddingScope() {
+  const { weddingId } = useAuth();
+  return (
+    <AppDataProvider key={weddingId ?? "none"}>
+      <InboxProvider>
+        <AppRoutes />
+      </InboxProvider>
+    </AppDataProvider>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <AppDataProvider>
-        <InboxProvider>
-          <AppRoutes />
-        </InboxProvider>
-      </AppDataProvider>
+      <WeddingScope />
     </AuthProvider>
   );
 }

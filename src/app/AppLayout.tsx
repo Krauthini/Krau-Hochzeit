@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { Plus } from "lucide-react";
 import Button from "../components/Button";
 import QuickAddDialog from "../features/inbox/QuickAddDialog";
+import WeddingSwitcher from "../features/weddings/WeddingSwitcher";
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from "../lib/navigation";
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
@@ -32,6 +33,7 @@ export default function AppLayout() {
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-stone-200 bg-white p-4 md:flex">
         <div className="px-3 py-2 font-serif text-xl">Hochzeitsplaner</div>
+        <WeddingSwitcher className="mt-2 w-full" />
         <Button className="mt-4 w-full" onClick={() => setQuickAddOpen(true)}>
           <Plus size={16} aria-hidden="true" />
           Schnell erfassen
@@ -49,7 +51,10 @@ export default function AppLayout() {
 
       {/* Mobile header */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
-        <span className="font-serif text-lg">Hochzeitsplaner</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="font-serif text-lg">Hochzeitsplaner</span>
+          <WeddingSwitcher className="min-w-0 max-w-32" />
+        </div>
         <div className="flex gap-1">
           {SECONDARY_NAV.map((item) => {
             const Icon = item.icon;
