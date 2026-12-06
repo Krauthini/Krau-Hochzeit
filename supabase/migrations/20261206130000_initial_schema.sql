@@ -17,23 +17,6 @@ begin
 end;
 $$;
 
--- Used by RLS policies. SECURITY DEFINER lets it read wedding_members without
--- the policies on that table calling themselves in a loop.
-create or replace function public.is_wedding_member(wid uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.wedding_members wm
-    where wm.wedding_id = wid
-      and wm.user_id = (select auth.uid())
-  );
-$$;
-
 -- ---------------------------------------------------------------------------
 -- Tables
 -- ---------------------------------------------------------------------------
@@ -158,6 +141,24 @@ create trigger budget_items_set_updated_at before update on public.budget_items
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------------
+
+-- Used by the policies below. It reads wedding_members, so it must come after
+-- that table exists. SECURITY DEFINER lets it read the table without the
+-- policies on that table calling themselves in a loop.
+create or replace function public.is_wedding_member(wid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.wedding_members wm
+    where wm.wedding_id = wid
+      and wm.user_id = (select auth.uid())
+  );
+$$;
 
 -- Nobody who is not logged in may touch any table.
 revoke all on all tables in schema public from anon;
