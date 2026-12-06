@@ -6,6 +6,40 @@ import PageHeader from "../../components/PageHeader";
 import { useAuth } from "../auth/authContext";
 import AddMemberForm from "../weddings/AddMemberForm";
 
+// The name shown next to tasks. Each person sets their own.
+function MyNameForm() {
+  const { members, saveMyName } = useAppData();
+  const { userId } = useAuth();
+  const me = members.find((member) => member.user_id === userId);
+  const [name, setName] = useState(me?.display_name ?? "");
+  const [saved, setSaved] = useState<boolean | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaved(await saveMyName(name.trim()));
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Field label="Name">
+        <input
+          className={inputClass}
+          placeholder={me?.email ?? "zum Beispiel dein Vorname"}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+            setSaved(null);
+          }}
+        />
+      </Field>
+      <div className="flex items-center justify-end gap-3">
+        {saved === true && <span className="text-sm text-stone-500">Gespeichert</span>}
+        <Button type="submit">Speichern</Button>
+      </div>
+    </form>
+  );
+}
+
 export default function SettingsPage() {
   const { wedding, saveWedding } = useAppData();
   const auth = useAuth();
@@ -66,6 +100,11 @@ export default function SettingsPage() {
             <Button type="submit">Speichern</Button>
           </div>
         </form>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6">
+        <h2 className="mb-4 font-serif text-xl">Dein Name</h2>
+        <MyNameForm />
       </section>
 
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6">

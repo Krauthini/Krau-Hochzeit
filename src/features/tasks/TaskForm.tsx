@@ -1,18 +1,17 @@
 import { useState, type FormEvent } from "react";
 import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
+import { useAppData } from "../../app/appData";
 import {
   CATEGORY_LABELS,
-  OWNER_LABELS,
   PRIORITY_LABELS,
   STATUS_LABELS,
 } from "../../lib/labels";
+import { BOTH_LABEL, memberName } from "../../lib/members";
 import {
-  OWNERS,
   TASK_CATEGORIES,
   TASK_PRIORITIES,
   TASK_STATUSES,
-  type Owner,
   type Task,
   type TaskCategory,
   type TaskInput,
@@ -29,7 +28,9 @@ interface TaskFormProps {
 
 export default function TaskForm({ initial, onSave, onDelete, onCancel }: TaskFormProps) {
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [owner, setOwner] = useState<Owner>(initial?.owner ?? "both");
+  const { members } = useAppData();
+  // "" in the select means both partners (owner_id null).
+  const [ownerId, setOwnerId] = useState<string>(initial?.owner_id ?? "");
   const [category, setCategory] = useState<TaskCategory | "">(initial?.category ?? "");
   const [status, setStatus] = useState<TaskStatus>(initial?.status ?? "open");
   const [priority, setPriority] = useState<TaskPriority>(initial?.priority ?? "normal");
@@ -43,7 +44,7 @@ export default function TaskForm({ initial, onSave, onDelete, onCancel }: TaskFo
 
     onSave({
       title: trimmedTitle,
-      owner,
+      owner_id: ownerId || null,
       category: category || null,
       status,
       priority,
@@ -66,10 +67,11 @@ export default function TaskForm({ initial, onSave, onDelete, onCancel }: TaskFo
 
       <div className="grid grid-cols-2 gap-4">
         <Field label="Verantwortlich">
-          <select className={inputClass} value={owner} onChange={(e) => setOwner(e.target.value as Owner)}>
-            {OWNERS.map((value) => (
-              <option key={value} value={value}>
-                {OWNER_LABELS[value]}
+          <select className={inputClass} value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+            <option value="">{BOTH_LABEL}</option>
+            {members.map((member) => (
+              <option key={member.user_id} value={member.user_id}>
+                {memberName(member)}
               </option>
             ))}
           </select>

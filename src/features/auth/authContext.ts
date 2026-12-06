@@ -15,6 +15,7 @@ export interface WeddingSummary {
 
 export interface AuthValue {
   status: AuthStatus;
+  userId: string | null;
   email: string | null;
   /** Platform admins see every wedding. */
   isAdmin: boolean;

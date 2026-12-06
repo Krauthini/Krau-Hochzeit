@@ -9,7 +9,7 @@ function task(overrides: Partial<Task>): Task {
     id: overrides.title ?? "t",
     title: "Aufgabe",
     category: null,
-    owner: "both",
+    owner_id: null,
     status: "open",
     priority: "normal",
     due_date: null,

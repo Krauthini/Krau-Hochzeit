@@ -7,6 +7,7 @@ import { useWeddingRows, type LoadStatus } from "../lib/useWeddingRows";
 import type { BudgetEntry } from "../types/budget";
 import type { Guest } from "../types/guest";
 import type { InboxItem } from "../types/inbox";
+import type { WeddingMember } from "../types/member";
 import type { Task } from "../types/task";
 import type { Vendor } from "../types/vendor";
 import type { Wedding } from "../types/wedding";
@@ -32,7 +33,7 @@ function FullPageMessage({ children }: { children: ReactNode }) {
 // Loads all data of ONE wedding from Supabase and keeps it in sync. It is remounted (via key)
 // when another wedding is opened, so data of different weddings never mixes.
 export default function AppDataProvider({ weddingId, children }: { weddingId: string; children: ReactNode }) {
-  const { reloadWeddings } = useAuth();
+  const { reloadWeddings, userId } = useAuth();
   const [saveError, setSaveError] = useState(false);
   const reportSaveError = () => setSaveError(true);
 
@@ -45,6 +46,33 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
   const [wedding, setWedding] = useState<Wedding>({ name: "", date: null, region: "" });
   const [budgetTarget, setBudgetTarget] = useState<number | null>(null);
   const [weddingStatus, setWeddingStatus] = useState<LoadStatus>("loading");
+  const [members, setMembers] = useState<WeddingMember[]>([]);
+  const [membersStatus, setMembersStatus] = useState<LoadStatus>("loading");
+
+  async function refreshMembers() {
+    const { data, error } = await requireSupabase().rpc("list_wedding_members", { wid: weddingId });
+    if (error) throw error;
+    setMembers((data ?? []) as WeddingMember[]);
+  }
+
+  useEffect(() => {
+    let active = true;
+    requireSupabase()
+      .rpc("list_wedding_members", { wid: weddingId })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Could not load wedding members", error);
+          setMembersStatus("error");
+          return;
+        }
+        setMembers((data ?? []) as WeddingMember[]);
+        setMembersStatus("ready");
+      });
+    return () => {
+      active = false;
+    };
+  }, [weddingId]);
 
   useEffect(() => {
     let active = true;
@@ -80,7 +108,7 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
   }
 
   const statuses = [tasks, guests, vendors, budget, inbox].map((part) => part.status);
-  statuses.push(weddingStatus);
+  statuses.push(weddingStatus, membersStatus);
   if (statuses.includes("error")) {
     return (
       <FullPageMessage>
@@ -108,6 +136,22 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
         void reloadWeddings().catch((caught: unknown) => console.error("Could not refresh weddings", caught));
       }
       return saved;
+    },
+    members,
+    saveMyName: async (name) => {
+      if (!userId) return false;
+      const { error } = await requireSupabase()
+        .from("wedding_members")
+        .update({ display_name: name })
+        .eq("wedding_id", weddingId)
+        .eq("user_id", userId);
+      if (error) {
+        console.error("Could not save name", error);
+        setSaveError(true);
+        return false;
+      }
+      await refreshMembers().catch((caught: unknown) => console.error("Could not refresh members", caught));
+      return true;
     },
     tasks: tasks.rows,
     taskActions: tasks.actions,

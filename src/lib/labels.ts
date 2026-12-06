@@ -38,12 +38,7 @@ export const VENDOR_STATUS_LABELS: Record<VendorStatus, string> = {
   booked: "Gebucht",
   rejected: "Abgelehnt",
 };
-import type {
-  Owner,
-  TaskCategory,
-  TaskPriority,
-  TaskStatus,
-} from "../types/task";
+import type { TaskCategory, TaskPriority, TaskStatus } from "../types/task";
 
 export const RSVP_LABELS: Record<RsvpStatus, string> = {
   not_invited_yet: "Noch nicht eingeladen",
@@ -61,13 +56,6 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
   in_progress: "In Arbeit",
   waiting: "Wartet",
   done: "Erledigt",
-};
-
-// Generic on purpose: the app must not hard-code the partners' names.
-export const OWNER_LABELS: Record<Owner, string> = {
-  partner_1: "Partner 1",
-  partner_2: "Partner 2",
-  both: "Beide",
 };
 
 export const PRIORITY_LABELS: Record<TaskPriority, string> = {

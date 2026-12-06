@@ -1,8 +1,6 @@
-import {
-  CATEGORY_LABELS,
-  OWNER_LABELS,
-  STATUS_LABELS,
-} from "../../lib/labels";
+import { useAppData } from "../../app/appData";
+import { CATEGORY_LABELS, STATUS_LABELS } from "../../lib/labels";
+import { ownerLabel } from "../../lib/members";
 import { TASK_STATUSES, type Task, type TaskStatus } from "../../types/task";
 import { daysUntil, formatDate } from "../../utils/format";
 
@@ -13,6 +11,7 @@ interface TaskCardProps {
 }
 
 export default function TaskCard({ task, onEdit, onStatusChange }: TaskCardProps) {
+  const { members } = useAppData();
   const overdue =
     task.status !== "done" &&
     task.due_date !== null &&
@@ -38,7 +37,7 @@ export default function TaskCard({ task, onEdit, onStatusChange }: TaskCardProps
       </div>
 
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
-        <span>{OWNER_LABELS[task.owner]}</span>
+        <span>{ownerLabel(task.owner_id, members)}</span>
         {task.category && <span>{CATEGORY_LABELS[task.category]}</span>}
         {task.due_date && (
           <span className={overdue ? "font-medium text-rose-700" : undefined}>

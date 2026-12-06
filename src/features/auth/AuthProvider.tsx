@@ -93,6 +93,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthValue = {
     status,
+    userId: session?.userId ?? null,
     email: session?.email ?? null,
     isAdmin: loaded?.isAdmin ?? false,
     weddings,

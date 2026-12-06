@@ -10,9 +10,6 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 export const TASK_PRIORITIES = ["low", "normal", "high"] as const;
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
-export const OWNERS = ["partner_1", "partner_2", "both"] as const;
-export type Owner = (typeof OWNERS)[number];
-
 export const TASK_CATEGORIES = [
   "venue",
   "ceremony",
@@ -32,7 +29,8 @@ export interface Task {
   id: string;
   title: string;
   category: TaskCategory | null;
-  owner: Owner;
+  /** A wedding member's user id, or null for "Beide". */
+  owner_id: string | null;
   status: TaskStatus;
   priority: TaskPriority;
   /** "YYYY-MM-DD", the calendar date as stored in the database. */

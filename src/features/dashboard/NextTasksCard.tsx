@@ -1,5 +1,7 @@
 import { Link } from "react-router";
-import { CATEGORY_LABELS, OWNER_LABELS, STATUS_LABELS } from "../../lib/labels";
+import { useAppData } from "../../app/appData";
+import { CATEGORY_LABELS, STATUS_LABELS } from "../../lib/labels";
+import { ownerLabel } from "../../lib/members";
 import type { Task } from "../../types/task";
 import { formatDate } from "../../utils/format";
 
@@ -8,6 +10,7 @@ interface NextTasksCardProps {
 }
 
 export default function NextTasksCard({ tasks }: NextTasksCardProps) {
+  const { members } = useAppData();
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-5">
       <div className="mb-3 flex items-center justify-between">
@@ -26,7 +29,7 @@ export default function NextTasksCard({ tasks }: NextTasksCardProps) {
               <p className="text-xs text-stone-500">
                 {[
                   STATUS_LABELS[task.status],
-                  OWNER_LABELS[task.owner],
+                  ownerLabel(task.owner_id, members),
                   task.category && CATEGORY_LABELS[task.category],
                   task.due_date && formatDate(task.due_date),
                 ]
