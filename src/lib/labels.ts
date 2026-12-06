@@ -1,9 +1,18 @@
+import type { RsvpStatus } from "../types/guest";
 import type {
   Owner,
   TaskCategory,
   TaskPriority,
   TaskStatus,
 } from "../types/task";
+
+export const RSVP_LABELS: Record<RsvpStatus, string> = {
+  not_invited_yet: "Noch nicht eingeladen",
+  invited: "Eingeladen",
+  accepted: "Zugesagt",
+  declined: "Abgesagt",
+  pending: "Offen",
+};
 
 // German UI labels. Keys stay English, see AGENTS.md section 20.
 

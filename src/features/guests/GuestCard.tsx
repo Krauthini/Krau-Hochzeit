@@ -1,0 +1,38 @@
+import { headcount, guestName } from "./guestStats";
+import RsvpSelect from "./RsvpSelect";
+import type { Guest, RsvpStatus } from "../../types/guest";
+
+interface GuestCardProps {
+  guest: Guest;
+  onEdit: (guest: Guest) => void;
+  onRsvpChange: (id: string, status: RsvpStatus) => void;
+}
+
+// Mobile view of one guest row.
+export default function GuestCard({ guest, onEdit, onRsvpChange }: GuestCardProps) {
+  const name = guestName(guest);
+  const details: string[] = [`${headcount(guest)} ${headcount(guest) === 1 ? "Person" : "Personen"}`];
+  if (guest.plus_one) details.push("mit Begleitung");
+  if (guest.children > 0) details.push(`${guest.children} ${guest.children === 1 ? "Kind" : "Kinder"}`);
+  if (guest.dietary_requirements) details.push(guest.dietary_requirements);
+
+  return (
+    <article className="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+      <button
+        type="button"
+        onClick={() => onEdit(guest)}
+        className="break-words text-left font-medium hover:underline"
+      >
+        {name}
+      </button>
+      <p className="mt-1 text-xs text-stone-500">{details.join(" · ")}</p>
+      <div className="mt-3">
+        <RsvpSelect
+          guestName={name}
+          value={guest.rsvp_status}
+          onChange={(status) => onRsvpChange(guest.id, status)}
+        />
+      </div>
+    </article>
+  );
+}
