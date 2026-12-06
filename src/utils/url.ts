@@ -1,3 +1,8 @@
+/** Short form for display, e.g. "https://www.example.de/" becomes "www.example.de". */
+export function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
 /**
  * Turns user input like "www.example.de" into a safe https/http URL.
  * Returns null for anything else (javascript:, mailto:, credentials, no real host).

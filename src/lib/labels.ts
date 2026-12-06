@@ -1,5 +1,15 @@
 import type { RsvpStatus } from "../types/guest";
 import type { VendorStatus, VendorType } from "../types/vendor";
+import type { InboxType } from "../types/inbox";
+
+export const INBOX_TYPE_LABELS: Record<InboxType, string> = {
+  idea: "Idee",
+  task: "Aufgabe",
+  location: "Location",
+  vendor: "Dienstleister",
+  note: "Notiz",
+  link: "Link",
+};
 
 export const VENDOR_TYPE_LABELS: Record<VendorType, string> = {
   venue: "Location",

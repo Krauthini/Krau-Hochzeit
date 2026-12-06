@@ -1,4 +1,5 @@
 import { formatEuro } from "../../utils/format";
+import { displayUrl } from "../../utils/url";
 import { VENDOR_STATUS_LABELS, VENDOR_TYPE_LABELS } from "../../lib/labels";
 import { VENDOR_STATUSES, type Vendor, type VendorStatus } from "../../types/vendor";
 
@@ -33,7 +34,7 @@ export default function VendorCard({ vendor, onEdit, onStatusChange }: VendorCar
           rel="noopener noreferrer"
           className="break-all text-sm text-accent underline-offset-2 hover:underline"
         >
-          {vendor.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+          {displayUrl(vendor.website)}
         </a>
       )}
 

@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
+import { Plus } from "lucide-react";
+import Button from "../components/Button";
+import QuickAddDialog from "../features/inbox/QuickAddDialog";
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from "../lib/navigation";
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
@@ -21,11 +25,17 @@ function SidebarLink({ item }: { item: NavItem }) {
 }
 
 export default function AppLayout() {
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+
   return (
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-stone-200 bg-white p-4 md:flex">
         <div className="px-3 py-2 font-serif text-xl">Hochzeitsplaner</div>
+        <Button className="mt-4 w-full" onClick={() => setQuickAddOpen(true)}>
+          <Plus size={16} aria-hidden="true" />
+          Schnell erfassen
+        </Button>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Hauptnavigation">
           {PRIMARY_NAV.map((item) => (
             <SidebarLink key={item.to} item={item} />
@@ -61,6 +71,16 @@ export default function AppLayout() {
         <Outlet />
       </main>
 
+      {/* Mobile quick add, sits above the bottom navigation */}
+      <button
+        type="button"
+        aria-label="Schnell erfassen"
+        onClick={() => setQuickAddOpen(true)}
+        className="fixed bottom-24 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lg md:hidden"
+      >
+        <Plus size={24} aria-hidden="true" />
+      </button>
+
       {/* Mobile bottom navigation */}
       <nav
         className="fixed inset-x-0 bottom-0 z-10 flex border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -85,6 +105,8 @@ export default function AppLayout() {
           );
         })}
       </nav>
+
+      <QuickAddDialog open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
     </div>
   );
 }
