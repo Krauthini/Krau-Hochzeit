@@ -7,6 +7,7 @@ import { useAuth } from "./features/auth/authContext";
 import LoginPage from "./features/auth/LoginPage";
 import BudgetPage from "./features/budget/BudgetPage";
 import DashboardPage from "./features/dashboard/DashboardPage";
+import FeedbackPage from "./features/feedback/FeedbackPage";
 import GuestsPage from "./features/guests/GuestsPage";
 import InboxPage from "./features/inbox/InboxPage";
 import InboxProvider from "./features/inbox/InboxProvider";
@@ -65,6 +66,7 @@ function AppRoutes() {
               <Route path="vendors" element={<VendorsPage />} />
               <Route path="budget" element={<BudgetPage />} />
               <Route path="inbox" element={<InboxPage />} />
+              <Route path="feedback" element={<FeedbackPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Routes>

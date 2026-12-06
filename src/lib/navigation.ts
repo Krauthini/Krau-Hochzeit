@@ -3,6 +3,7 @@ import {
   Inbox,
   LayoutDashboard,
   ListChecks,
+  MessageSquarePlus,
   Settings,
   Store,
   Users,
@@ -27,5 +28,6 @@ export const PRIMARY_NAV: NavItem[] = [
 // Desktop sidebar only. On mobile these sit in the header.
 export const SECONDARY_NAV: NavItem[] = [
   { to: "/inbox", label: "Eingang", icon: Inbox },
+  { to: "/feedback", label: "Ideen & Fehler", icon: MessageSquarePlus },
   { to: "/settings", label: "Einstellungen", icon: Settings },
 ];
