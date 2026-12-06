@@ -1,4 +1,33 @@
 import type { RsvpStatus } from "../types/guest";
+import type { VendorStatus, VendorType } from "../types/vendor";
+
+export const VENDOR_TYPE_LABELS: Record<VendorType, string> = {
+  venue: "Location",
+  photographer: "Fotografie",
+  dj: "DJ",
+  band: "Band",
+  florist: "Floristik",
+  catering: "Catering",
+  cake: "Torte",
+  hair_makeup: "Haare & Make-up",
+  videographer: "Video",
+  shuttle: "Shuttle",
+  hotel: "Hotel",
+  planner: "Hochzeitsplanung",
+  other: "Sonstiges",
+};
+
+export const VENDOR_STATUS_LABELS: Record<VendorStatus, string> = {
+  discovered: "Entdeckt",
+  researching: "Recherche",
+  contact: "Kontakt aufgenommen",
+  waiting: "Wartet auf Antwort",
+  visit_planned: "Besichtigung geplant",
+  offer_received: "Angebot erhalten",
+  shortlisted: "Engere Auswahl",
+  booked: "Gebucht",
+  rejected: "Abgelehnt",
+};
 import type {
   Owner,
   TaskCategory,
