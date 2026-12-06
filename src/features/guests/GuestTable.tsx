@@ -1,3 +1,5 @@
+import { useAppData } from "../../app/appData";
+import { ownerLabel } from "../../lib/members";
 import type { Guest, RsvpStatus } from "../../types/guest";
 import { guestName, headcount } from "./guestStats";
 import RsvpSelect from "./RsvpSelect";
@@ -10,12 +12,14 @@ interface GuestTableProps {
 
 // Desktop view: one row per guest.
 export default function GuestTable({ guests, onEdit, onRsvpChange }: GuestTableProps) {
+  const { members } = useAppData();
   return (
     <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-stone-200 text-stone-500">
           <tr>
             <th className="px-4 py-3 font-medium">Name</th>
+            <th className="px-4 py-3 font-medium">Von</th>
             <th className="px-4 py-3 font-medium">Status</th>
             <th className="px-4 py-3 font-medium">Personen</th>
             <th className="px-4 py-3 font-medium">Ernährung</th>
@@ -37,6 +41,7 @@ export default function GuestTable({ guests, onEdit, onRsvpChange }: GuestTableP
                     </span>
                   )}
                 </td>
+                <td className="px-4 py-3 text-stone-600">{ownerLabel(guest.owner_id, members)}</td>
                 <td className="min-w-44 px-4 py-2">
                   <RsvpSelect
                     guestName={name}

@@ -12,6 +12,8 @@ export interface Guest {
   first_name: string;
   last_name: string;
   rsvp_status: RsvpStatus;
+  /** The wedding member the guest comes from, or null for both partners. */
+  owner_id: string | null;
   /** Adds one more adult to the head count. */
   plus_one: boolean;
   children: number;

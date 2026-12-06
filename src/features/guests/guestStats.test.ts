@@ -5,6 +5,7 @@ import { headcount, summarizeGuests } from "./guestStats";
 function guest(overrides: Partial<Guest>): Guest {
   return {
     id: "g",
+    owner_id: null,
     first_name: "Anna",
     last_name: "Test",
     rsvp_status: "invited",

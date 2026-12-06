@@ -1,3 +1,5 @@
+import { useAppData } from "../../app/appData";
+import { ownerLabel } from "../../lib/members";
 import { headcount, guestName } from "./guestStats";
 import RsvpSelect from "./RsvpSelect";
 import type { Guest, RsvpStatus } from "../../types/guest";
@@ -10,8 +12,10 @@ interface GuestCardProps {
 
 // Mobile view of one guest row.
 export default function GuestCard({ guest, onEdit, onRsvpChange }: GuestCardProps) {
+  const { members } = useAppData();
   const name = guestName(guest);
   const details: string[] = [`${headcount(guest)} ${headcount(guest) === 1 ? "Person" : "Personen"}`];
+  details.push(guest.owner_id === null ? "von beiden" : `von ${ownerLabel(guest.owner_id, members)}`);
   if (guest.plus_one) details.push("mit Begleitung");
   if (guest.children > 0) details.push(`${guest.children} ${guest.children === 1 ? "Kind" : "Kinder"}`);
   if (guest.dietary_requirements) details.push(guest.dietary_requirements);

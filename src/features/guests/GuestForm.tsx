@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
+import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
 import { RSVP_LABELS } from "../../lib/labels";
+import { BOTH_LABEL, memberName } from "../../lib/members";
 import { RSVP_STATUSES, type Guest, type GuestInput, type RsvpStatus } from "../../types/guest";
 
 interface GuestFormProps {
@@ -12,6 +14,9 @@ interface GuestFormProps {
 }
 
 export default function GuestForm({ initial, onSave, onDelete, onCancel }: GuestFormProps) {
+  const { members } = useAppData();
+  // "" in the select means both partners (owner_id null).
+  const [ownerId, setOwnerId] = useState<string>(initial?.owner_id ?? "");
   const [firstName, setFirstName] = useState(initial?.first_name ?? "");
   const [lastName, setLastName] = useState(initial?.last_name ?? "");
   const [rsvpStatus, setRsvpStatus] = useState<RsvpStatus>(initial?.rsvp_status ?? "not_invited_yet");
@@ -26,6 +31,7 @@ export default function GuestForm({ initial, onSave, onDelete, onCancel }: Guest
     if (!trimmedFirstName) return; // "required" does not catch whitespace-only input
 
     onSave({
+      owner_id: ownerId || null,
       first_name: trimmedFirstName,
       last_name: lastName.trim(),
       rsvp_status: rsvpStatus,
@@ -38,6 +44,17 @@ export default function GuestForm({ initial, onSave, onDelete, onCancel }: Guest
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Field label="Von wem">
+        <select className={inputClass} value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
+          <option value="">{BOTH_LABEL}</option>
+          {members.map((member) => (
+            <option key={member.user_id} value={member.user_id}>
+              {memberName(member)}
+            </option>
+          ))}
+        </select>
+      </Field>
+
       <div className="grid grid-cols-2 gap-4">
         <Field label="Vorname">
           <input
