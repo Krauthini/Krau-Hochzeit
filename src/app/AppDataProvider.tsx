@@ -9,7 +9,7 @@ import type { Guest } from "../types/guest";
 import type { InboxItem } from "../types/inbox";
 import type { WeddingMember } from "../types/member";
 import type { Task } from "../types/task";
-import type { Vendor } from "../types/vendor";
+import type { Vendor, VendorOpinion } from "../types/vendor";
 import type { Wedding } from "../types/wedding";
 import { AppDataContext, type AppData } from "./appData";
 
@@ -40,6 +40,7 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
   const tasks = useWeddingRows<Task>("tasks", weddingId, reportSaveError);
   const guests = useWeddingRows<Guest>("guests", weddingId, reportSaveError);
   const vendors = useWeddingRows<Vendor>("vendors", weddingId, reportSaveError);
+  const opinions = useWeddingRows<VendorOpinion>("vendor_opinions", weddingId, reportSaveError);
   const budget = useWeddingRows<BudgetEntry>("budget_items", weddingId, reportSaveError);
   const inbox = useWeddingRows<InboxItem>("inbox_items", weddingId, reportSaveError);
 
@@ -107,7 +108,7 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
     return !error;
   }
 
-  const statuses = [tasks, guests, vendors, budget, inbox].map((part) => part.status);
+  const statuses = [tasks, guests, vendors, opinions, budget, inbox].map((part) => part.status);
   statuses.push(weddingStatus, membersStatus);
   if (statuses.includes("error")) {
     return (
@@ -159,6 +160,8 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
     guestActions: guests.actions,
     vendors: vendors.rows,
     vendorActions: vendors.actions,
+    vendorOpinions: opinions.rows,
+    opinionActions: opinions.actions,
     budgetEntries: budget.rows,
     budgetActions: budget.actions,
     budgetTarget,

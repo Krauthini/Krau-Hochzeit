@@ -5,8 +5,10 @@ import Dialog from "../../components/Dialog";
 import EmptyState from "../../components/EmptyState";
 import PageHeader from "../../components/PageHeader";
 import { VENDOR_TYPE_LABELS } from "../../lib/labels";
+import { useAuth } from "../auth/authContext";
 import {
   VENDOR_TYPES,
+  type OpinionDraft,
   type Vendor,
   type VendorInput,
   type VendorStatus,
@@ -16,15 +18,28 @@ import VendorCard from "./VendorCard";
 import VendorForm from "./VendorForm";
 
 export default function VendorsPage() {
-  const { vendors, vendorActions } = useAppData();
+  const { vendors, vendorActions, vendorOpinions, opinionActions, members } = useAppData();
+  const { userId } = useAuth();
   // "new" opens an empty form, a vendor opens it for editing, null is closed.
   const [editing, setEditing] = useState<Vendor | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Vendor | null>(null);
   const [typeFilter, setTypeFilter] = useState<VendorType | "all">("all");
 
-  function saveVendor(input: VendorInput) {
-    if (editing === "new") vendorActions.add(input);
-    else if (editing) vendorActions.update(editing.id, input);
+  function myOpinionOn(vendorId: string) {
+    return vendorOpinions.find((item) => item.vendor_id === vendorId && item.user_id === userId);
+  }
+
+  function saveVendor(input: VendorInput, draft: OpinionDraft) {
+    if (!editing) return;
+    const vendorId = editing === "new" ? vendorActions.add(input) : editing.id;
+    if (editing !== "new") vendorActions.update(editing.id, input);
+
+    // Everyone only ever writes their own opinion row. An empty one is removed.
+    const existing = myOpinionOn(vendorId);
+    const isEmpty = draft.opinion === null && draft.rating === null && draft.notes === "";
+    if (existing && isEmpty) opinionActions.remove(existing.id);
+    else if (existing) opinionActions.update(existing.id, draft);
+    else if (!isEmpty && userId) opinionActions.add({ vendor_id: vendorId, user_id: userId, ...draft });
     setEditing(null);
   }
 
@@ -89,6 +104,8 @@ export default function VendorsPage() {
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
+                opinions={vendorOpinions.filter((item) => item.vendor_id === vendor.id)}
+                members={members}
                 onEdit={(item) => setEditing(item)}
                 onStatusChange={changeStatus}
               />
@@ -106,6 +123,7 @@ export default function VendorsPage() {
           <VendorForm
             key={editing === "new" ? "new" : editing.id}
             initial={editing === "new" ? undefined : editing}
+            myOpinion={editing === "new" ? undefined : myOpinionOn(editing.id)}
             onSave={saveVendor}
             onDelete={editing === "new" ? undefined : () => requestDelete(editing)}
             onCancel={() => setEditing(null)}

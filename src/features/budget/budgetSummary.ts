@@ -10,6 +10,13 @@ function total(entries: readonly BudgetEntry[], pick: (entry: BudgetEntry) => nu
   return roundCents(entries.reduce((sum, entry) => sum + pick(entry), 0));
 }
 
+/** The planned amount of one entry. Per-adult items are priced from the number of adults. */
+export function plannedAmount(entry: BudgetEntry, adults: number): number {
+  return entry.pricing === "per_adult"
+    ? roundCents((entry.per_adult_amount ?? 0) * adults)
+    : entry.budget_amount;
+}
+
 export interface BudgetSummary {
   /** Wedding budget target, or null if not set yet. */
   target: number | null;
@@ -22,8 +29,12 @@ export interface BudgetSummary {
   outstanding: number;
 }
 
-export function summarizeBudget(entries: readonly BudgetEntry[], target: number | null): BudgetSummary {
-  const planned = total(entries, (entry) => entry.budget_amount);
+export function summarizeBudget(
+  entries: readonly BudgetEntry[],
+  target: number | null,
+  adults: number,
+): BudgetSummary {
+  const planned = total(entries, (entry) => plannedAmount(entry, adults));
   const committed = total(entries, (entry) => entry.committed_amount);
   const paid = total(entries, (entry) => entry.paid_amount);
   return {
@@ -43,9 +54,13 @@ export interface BudgetGroup {
 }
 
 /** Groups entries by category, in the fixed category order, skipping empty groups. */
-export function groupByCategory(entries: readonly BudgetEntry[]): BudgetGroup[] {
+export function groupByCategory(entries: readonly BudgetEntry[], adults: number): BudgetGroup[] {
   return TASK_CATEGORIES.map((category) => {
     const groupEntries = entries.filter((entry) => entry.category === category);
-    return { category, entries: groupEntries, planned: total(groupEntries, (entry) => entry.budget_amount) };
+    return {
+      category,
+      entries: groupEntries,
+      planned: total(groupEntries, (entry) => plannedAmount(entry, adults)),
+    };
   }).filter((group) => group.entries.length > 0);
 }

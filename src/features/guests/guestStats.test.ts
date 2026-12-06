@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Guest } from "../../types/guest";
-import { headcount, summarizeGuests } from "./guestStats";
+import { adultCount, headcount, summarizeGuests } from "./guestStats";
 
 function guest(overrides: Partial<Guest>): Guest {
   return {
@@ -22,6 +22,15 @@ describe("headcount", () => {
     expect(headcount(guest({}))).toBe(1);
     expect(headcount(guest({ plus_one: true }))).toBe(2);
     expect(headcount(guest({ plus_one: true, children: 2 }))).toBe(4);
+  });
+});
+
+describe("adultCount", () => {
+  it("counts guests and plus-ones but not children", () => {
+    expect(adultCount([])).toBe(0);
+    expect(
+      adultCount([guest({ plus_one: true, children: 3 }), guest({ children: 2 }), guest({ plus_one: true })]),
+    ).toBe(5);
   });
 });
 

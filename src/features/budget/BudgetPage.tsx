@@ -9,10 +9,12 @@ import type { BudgetEntry, BudgetEntryInput } from "../../types/budget";
 import { formatEuro } from "../../utils/format";
 import BudgetForm from "./BudgetForm";
 import BudgetSummaryPanel from "./BudgetSummaryPanel";
-import { groupByCategory, summarizeBudget } from "./budgetSummary";
+import { adultCount } from "../guests/guestStats";
+import { groupByCategory, plannedAmount, summarizeBudget } from "./budgetSummary";
 
 export default function BudgetPage() {
   const {
+    guests,
     budgetEntries: entries,
     budgetActions,
     budgetTarget: target,
@@ -39,8 +41,9 @@ export default function BudgetPage() {
   }
 
   const isEditingExisting = editing !== null && editing !== "new";
-  const summary = summarizeBudget(entries, target);
-  const groups = groupByCategory(entries);
+  const adults = adultCount(guests);
+  const summary = summarizeBudget(entries, target, adults);
+  const groups = groupByCategory(entries, adults);
 
   return (
     <>
@@ -77,7 +80,10 @@ export default function BudgetPage() {
                     >
                       <span className="font-medium">{entry.description}</span>
                       <span className="text-xs text-stone-500">
-                        Geplant {formatEuro(entry.budget_amount)} · Zugesagt {formatEuro(entry.committed_amount)} ·
+                        Geplant {formatEuro(plannedAmount(entry, adults))}
+                        {entry.pricing === "per_adult" &&
+                          ` (${formatEuro(entry.per_adult_amount ?? 0)} × ${adults} Erwachsene)`}{" "}
+                        · Zugesagt {formatEuro(entry.committed_amount)} ·
                         Bezahlt {formatEuro(entry.paid_amount)}
                       </span>
                     </button>

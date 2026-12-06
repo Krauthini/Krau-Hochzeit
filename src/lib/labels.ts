@@ -1,5 +1,13 @@
 import type { RsvpStatus } from "../types/guest";
-import type { VendorStatus, VendorType } from "../types/vendor";
+import type { Opinion, VendorStatus, VendorType } from "../types/vendor";
+
+export const OPINION_LABELS: Record<Opinion, string> = {
+  like: "Mag ich",
+  neutral: "Egal",
+  dislike: "Mag ich nicht",
+};
+
+export const OPINION_ICONS: Record<Opinion, string> = { like: "👍", neutral: "😐", dislike: "👎" };
 import type { InboxType } from "../types/inbox";
 
 export const INBOX_TYPE_LABELS: Record<InboxType, string> = {

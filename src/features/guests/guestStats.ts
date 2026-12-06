@@ -5,6 +5,11 @@ export function headcount(guest: Pick<Guest, "plus_one" | "children">): number {
   return 1 + (guest.plus_one ? 1 : 0) + guest.children;
 }
 
+/** Adults on the guest list: each guest plus their plus-one. Children are not counted. */
+export function adultCount(guests: readonly Pick<Guest, "plus_one">[]): number {
+  return guests.reduce((sum, guest) => sum + 1 + (guest.plus_one ? 1 : 0), 0);
+}
+
 export interface GuestSummary {
   total: number;
   byStatus: Record<RsvpStatus, number>;

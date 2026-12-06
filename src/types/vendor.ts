@@ -35,6 +35,12 @@ export interface Vendor {
   status: VendorStatus;
   /** Normalised http(s) URL or null. See utils/url.ts. */
   website: string | null;
+  address: string;
+  country: string;
+  /** Driving time in minutes, entered by hand. */
+  drive_minutes: number | null;
+  /** Driving distance in km, entered by hand. */
+  drive_km: number | null;
   /** Rough planning figure, in EUR. */
   estimated_cost: number | null;
   /** Price from an actual offer, in EUR. */
@@ -43,3 +49,20 @@ export interface Vendor {
 }
 
 export type VendorInput = Omit<Vendor, "id">;
+
+export const OPINIONS = ["like", "neutral", "dislike"] as const;
+export type Opinion = (typeof OPINIONS)[number];
+
+/** One partner's own view of a vendor or location. */
+export interface VendorOpinion {
+  id: string;
+  vendor_id: string;
+  user_id: string;
+  opinion: Opinion | null;
+  /** 1 to 5, or null if not rated. */
+  rating: number | null;
+  notes: string;
+}
+
+/** What a partner enters in the vendor form about their own view. */
+export type OpinionDraft = Pick<VendorOpinion, "opinion" | "rating" | "notes">;

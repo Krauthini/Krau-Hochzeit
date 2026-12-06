@@ -4,7 +4,7 @@ import { useAppData } from "../../app/appData";
 import PageHeader from "../../components/PageHeader";
 import { useInbox } from "../inbox/InboxContext";
 import { summarizeBudget } from "../budget/budgetSummary";
-import { summarizeGuests } from "../guests/guestStats";
+import { adultCount, summarizeGuests } from "../guests/guestStats";
 import { formatEuro } from "../../utils/format";
 import NextTasksCard from "./NextTasksCard";
 import WaitingForCard from "./WaitingForCard";
@@ -33,7 +33,7 @@ export default function DashboardPage() {
   // Captured once per visit so the countdown does not change during a render.
   const [today] = useState(() => new Date());
   const guestSummary = summarizeGuests(guests);
-  const budget = summarizeBudget(budgetEntries, budgetTarget);
+  const budget = summarizeBudget(budgetEntries, budgetTarget, adultCount(guests));
   const doneTasks = tasks.filter((task) => task.status === "done").length;
 
   return (

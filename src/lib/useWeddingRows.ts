@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { requireSupabase } from "./supabase";
 
-export type WeddingTable = "tasks" | "guests" | "vendors" | "budget_items" | "inbox_items";
+export type WeddingTable =
+  | "tasks"
+  | "guests"
+  | "vendors"
+  | "vendor_opinions"
+  | "budget_items"
+  | "inbox_items";
 export type LoadStatus = "loading" | "ready" | "error";
 
 export interface RowActions<T extends { id: string }> {
-  add: (input: Omit<T, "id">) => void;
+  /** Returns the id of the new row. */
+  add: (input: Omit<T, "id">) => string;
   update: (id: string, patch: Partial<Omit<T, "id">>) => void;
   remove: (id: string) => void;
 }
@@ -66,6 +73,7 @@ export function useWeddingRows<T extends { id: string }>(
       const row = { ...input, id: crypto.randomUUID() } as T;
       setRows((prev) => [...prev, row]);
       void write(requireSupabase().from(table).insert({ ...row, wedding_id: weddingId }));
+      return row.id;
     },
     update: (id, patch) => {
       setRows((prev) => prev.map((row) => (row.id === id ? { ...row, ...patch } : row)));

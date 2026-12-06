@@ -3,7 +3,7 @@ import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
 import { CATEGORY_LABELS } from "../../lib/labels";
 import { TASK_CATEGORIES, type TaskCategory } from "../../types/task";
-import type { BudgetEntry, BudgetEntryInput } from "../../types/budget";
+import type { BudgetEntry, BudgetEntryInput, BudgetPricing } from "../../types/budget";
 
 interface BudgetFormProps {
   initial?: BudgetEntry;
@@ -20,7 +20,9 @@ function toAmount(raw: string): number {
 export default function BudgetForm({ initial, onSave, onDelete, onCancel }: BudgetFormProps) {
   const [category, setCategory] = useState<TaskCategory>(initial?.category ?? "venue");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [pricing, setPricing] = useState<BudgetPricing>(initial?.pricing ?? "fixed");
   const [planned, setPlanned] = useState(initial?.budget_amount?.toString() ?? "");
+  const [perAdult, setPerAdult] = useState(initial?.per_adult_amount?.toString() ?? "");
   const [committed, setCommitted] = useState(initial?.committed_amount?.toString() ?? "");
   const [paid, setPaid] = useState(initial?.paid_amount?.toString() ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
@@ -33,7 +35,9 @@ export default function BudgetForm({ initial, onSave, onDelete, onCancel }: Budg
     onSave({
       category,
       description: trimmedDescription,
-      budget_amount: toAmount(planned),
+      pricing,
+      budget_amount: pricing === "fixed" ? toAmount(planned) : 0,
+      per_adult_amount: pricing === "per_adult" ? toAmount(perAdult) : null,
       committed_amount: toAmount(committed),
       paid_amount: toAmount(paid),
       notes: notes.trim(),
@@ -63,10 +67,30 @@ export default function BudgetForm({ initial, onSave, onDelete, onCancel }: Budg
         </Field>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <Field label="Geplant (€)">
-          <input type="number" min={0} step="0.01" className={inputClass} value={planned} onChange={(e) => setPlanned(e.target.value)} />
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Preisart">
+          <select className={inputClass} value={pricing} onChange={(e) => setPricing(e.target.value as BudgetPricing)}>
+            <option value="fixed">Fester Betrag</option>
+            <option value="per_adult">Pro Erwachsenem</option>
+          </select>
         </Field>
+        {pricing === "fixed" ? (
+          <Field label="Geplant (€)">
+            <input type="number" min={0} step="0.01" className={inputClass} value={planned} onChange={(e) => setPlanned(e.target.value)} />
+          </Field>
+        ) : (
+          <Field label="Pro Erwachsenem (€)">
+            <input type="number" min={0} step="0.01" className={inputClass} value={perAdult} onChange={(e) => setPerAdult(e.target.value)} />
+          </Field>
+        )}
+      </div>
+      {pricing === "per_adult" && (
+        <p className="-mt-2 text-sm text-stone-500">
+          Gerechnet wird mit den Erwachsenen der Gästeliste (Gast plus Begleitung). Kinder werden nicht mitgerechnet.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
         <Field label="Zugesagt (€)">
           <input type="number" min={0} step="0.01" className={inputClass} value={committed} onChange={(e) => setCommitted(e.target.value)} />
         </Field>
