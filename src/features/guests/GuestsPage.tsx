@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import EmptyState from "../../components/EmptyState";
@@ -11,10 +12,8 @@ import GuestSummaryBar from "./GuestSummaryBar";
 import GuestTable from "./GuestTable";
 import { guestName, sortGuests, summarizeGuests } from "./guestStats";
 
-// ponytail: state lives in memory only. Data is lost on reload until the
-// Supabase layer replaces this state with server data.
 export default function GuestsPage() {
-  const [guests, setGuests] = useState<Guest[]>([]);
+  const { guests, setGuests } = useAppData();
   // "new" opens an empty form, a guest opens it for editing, null is closed.
   const [editing, setEditing] = useState<Guest | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Guest | null>(null);

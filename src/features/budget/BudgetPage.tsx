@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import EmptyState from "../../components/EmptyState";
@@ -10,11 +11,13 @@ import BudgetForm from "./BudgetForm";
 import BudgetSummaryPanel from "./BudgetSummaryPanel";
 import { groupByCategory, summarizeBudget } from "./budgetSummary";
 
-// ponytail: state lives in memory only. Data is lost on reload until the
-// Supabase layer replaces this state with server data.
 export default function BudgetPage() {
-  const [entries, setEntries] = useState<BudgetEntry[]>([]);
-  const [target, setTarget] = useState<number | null>(null);
+  const {
+    budgetEntries: entries,
+    setBudgetEntries: setEntries,
+    budgetTarget: target,
+    setBudgetTarget: setTarget,
+  } = useAppData();
   // "new" opens an empty form, an entry opens it for editing, null is closed.
   const [editing, setEditing] = useState<BudgetEntry | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<BudgetEntry | null>(null);

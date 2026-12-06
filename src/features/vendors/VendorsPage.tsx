@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import EmptyState from "../../components/EmptyState";
@@ -14,10 +15,8 @@ import {
 import VendorCard from "./VendorCard";
 import VendorForm from "./VendorForm";
 
-// ponytail: state lives in memory only. Data is lost on reload until the
-// Supabase layer replaces this state with server data.
 export default function VendorsPage() {
-  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const { vendors, setVendors } = useAppData();
   // "new" opens an empty form, a vendor opens it for editing, null is closed.
   const [editing, setEditing] = useState<Vendor | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Vendor | null>(null);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import EmptyState from "../../components/EmptyState";
@@ -8,10 +9,8 @@ import TaskBoard from "./TaskBoard";
 import TaskForm from "./TaskForm";
 import TaskList from "./TaskList";
 
-// ponytail: state lives in memory only. Data is lost on reload until the
-// Supabase layer replaces this state with server data.
 export default function TasksPage() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const { tasks, setTasks } = useAppData();
   // "new" opens an empty form, a task opens it for editing, null is closed.
   const [editing, setEditing] = useState<Task | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
