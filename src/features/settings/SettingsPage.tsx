@@ -3,9 +3,11 @@ import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
 import PageHeader from "../../components/PageHeader";
+import { useAuth } from "../auth/authContext";
 
 export default function SettingsPage() {
   const { wedding, setWedding } = useAppData();
+  const auth = useAuth();
   const [name, setName] = useState(wedding.name);
   const [date, setDate] = useState(wedding.date ?? "");
   const [region, setRegion] = useState(wedding.region);
@@ -64,6 +66,14 @@ export default function SettingsPage() {
             <Button type="submit">Speichern</Button>
           </div>
         </form>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6">
+        <h2 className="mb-2 font-serif text-xl">Konto</h2>
+        <p className="mb-4 text-sm text-stone-600">Angemeldet als {auth.email ?? "–"}</p>
+        <Button variant="secondary" onClick={auth.signOut}>
+          Abmelden
+        </Button>
       </section>
     </>
   );
