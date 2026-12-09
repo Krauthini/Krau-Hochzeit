@@ -47,7 +47,7 @@ export default function WebsitePreview({ website }: { website: string }) {
       href={safeWebsite}
       target="_blank"
       rel="noopener noreferrer"
-      className="block overflow-hidden rounded-lg border border-stone-200 bg-stone-50 text-left hover:bg-stone-100"
+      className="pointer-events-auto block overflow-hidden rounded-lg border border-stone-200 bg-stone-50 text-left hover:bg-stone-100"
     >
       {metadata?.image && <img src={metadata.image} alt="" className="h-36 w-full object-cover" loading="lazy" />}
       <span className="flex items-start justify-between gap-3 p-3">
