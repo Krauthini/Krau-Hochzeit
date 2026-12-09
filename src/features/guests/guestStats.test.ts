@@ -12,6 +12,7 @@ function guest(overrides: Partial<Guest>): Guest {
     plus_one: false,
     children: 0,
     dietary_requirements: "",
+    tags: [],
     notes: "",
     ...overrides,
   };

@@ -23,6 +23,7 @@ export default function GuestTable({ guests, onEdit, onRsvpChange }: GuestTableP
             <th className="px-4 py-3 font-medium">Status</th>
             <th className="px-4 py-3 font-medium">Personen</th>
             <th className="px-4 py-3 font-medium">Ernährung</th>
+            <th className="px-4 py-3 font-medium">Tags</th>
           </tr>
         </thead>
         <tbody>
@@ -51,6 +52,7 @@ export default function GuestTable({ guests, onEdit, onRsvpChange }: GuestTableP
                 </td>
                 <td className="px-4 py-3">{headcount(guest)}</td>
                 <td className="px-4 py-3 text-stone-600">{guest.dietary_requirements || "–"}</td>
+                <td className="px-4 py-3 text-stone-600">{guest.tags.join(", ") || "–"}</td>
               </tr>
             );
           })}
