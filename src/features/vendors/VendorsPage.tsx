@@ -151,7 +151,7 @@ export default function VendorsPage() {
           </div>
 
           {visible.length > 0 ? (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
               {visible.map((vendor) => (
                 <VendorCard
                   key={vendor.id}
