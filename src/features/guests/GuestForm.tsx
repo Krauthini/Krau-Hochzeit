@@ -126,26 +126,25 @@ export default function GuestForm({ initial, onSave, onDelete, onCancel }: Guest
       </Field>
 
       <div>
-        <Field label="Tags">
-          <div className="flex gap-2">
-            <input
-              className={inputClass}
-              value={tagInput}
-              maxLength={40}
-              placeholder="z. B. Familie"
-              onChange={(event) => setTagInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === ",") {
-                  event.preventDefault();
-                  addTag(tagInput);
-                }
-              }}
-            />
-            <Button variant="secondary" onClick={() => addTag(tagInput)} disabled={!tagInput.trim()}>
-              Hinzufügen
-            </Button>
-          </div>
-        </Field>
+        <span className="mb-1.5 block text-sm font-medium text-stone-700">Tags</span>
+        <div className="flex gap-2">
+          <input
+            className={inputClass}
+            value={tagInput}
+            maxLength={40}
+            placeholder="z. B. Familie"
+            onChange={(event) => setTagInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === ",") {
+                event.preventDefault();
+                addTag(tagInput);
+              }
+            }}
+          />
+          <Button variant="secondary" onClick={() => addTag(tagInput)} disabled={!tagInput.trim()}>
+            Hinzufügen
+          </Button>
+        </div>
         {tags.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2" aria-label="Ausgewählte Tags">
             {tags.map((tag) => (
