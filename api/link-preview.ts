@@ -4,12 +4,14 @@ import { isIP } from "node:net";
 import { request as httpsRequest } from "node:https";
 
 const MAX_HTML_BYTES = 512 * 1024;
+const MAX_IMAGE_BYTES = 512 * 1024;
 const MAX_REDIRECTS = 3;
 const REQUEST_TIMEOUT_MS = 5_000;
 
 interface LinkMetadata {
   title: string;
   description: string | null;
+  imageUrl: string | null;
 }
 
 export function isPublicIpv4(address: string): boolean {
@@ -44,7 +46,7 @@ async function publicAddress(hostname: string): Promise<string> {
   return addresses[0].address;
 }
 
-function requestPage(url: URL, address: string): Promise<IncomingMessage> {
+function requestPage(url: URL, address: string, accept: string): Promise<IncomingMessage> {
   const request = url.protocol === "https:" ? httpsRequest : httpRequest;
 
   return new Promise((resolve, reject) => {
@@ -52,7 +54,7 @@ function requestPage(url: URL, address: string): Promise<IncomingMessage> {
       url,
       {
         headers: {
-          accept: "text/html",
+          accept,
           "accept-encoding": "identity",
           "user-agent": "Krau-Hochzeit-Linkvorschau/1.0",
         },
@@ -67,7 +69,13 @@ function requestPage(url: URL, address: string): Promise<IncomingMessage> {
   });
 }
 
-async function fetchHtml(url: URL, redirects = 0): Promise<string> {
+async function fetchResource(
+  url: URL,
+  accept: string,
+  contentTypePattern: RegExp,
+  maxBytes: number,
+  redirects = 0,
+): Promise<{ body: Buffer; contentType: string }> {
   if (
     !["http:", "https:"].includes(url.protocol) ||
     url.username !== "" ||
@@ -78,7 +86,7 @@ async function fetchHtml(url: URL, redirects = 0): Promise<string> {
   }
 
   const address = await publicAddress(url.hostname);
-  const response = await requestPage(url, address);
+  const response = await requestPage(url, address, accept);
 
   if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400) {
     const location = response.headers.location;
@@ -86,10 +94,11 @@ async function fetchHtml(url: URL, redirects = 0): Promise<string> {
     if (!location || redirects >= MAX_REDIRECTS) throw new Error("Too many redirects");
     const nextUrl = new URL(location, url);
     if (url.protocol === "https:" && nextUrl.protocol !== "https:") throw new Error("Insecure redirect");
-    return fetchHtml(nextUrl, redirects + 1);
+    return fetchResource(nextUrl, accept, contentTypePattern, maxBytes, redirects + 1);
   }
 
-  if (response.statusCode !== 200 || !response.headers["content-type"]?.toLowerCase().includes("text/html")) {
+  const contentType = response.headers["content-type"]?.split(";")[0].trim().toLowerCase() ?? "";
+  if (response.statusCode !== 200 || !contentTypePattern.test(contentType)) {
     response.destroy();
     throw new Error("Unsupported response");
   }
@@ -99,13 +108,28 @@ async function fetchHtml(url: URL, redirects = 0): Promise<string> {
   for await (const chunk of response) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     bytes += buffer.length;
-    if (bytes > MAX_HTML_BYTES) {
+    if (bytes > maxBytes) {
       response.destroy();
       throw new Error("Page is too large");
     }
     chunks.push(buffer);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return { body: Buffer.concat(chunks), contentType };
+}
+
+async function fetchHtml(url: URL): Promise<string> {
+  const result = await fetchResource(url, "text/html", /^text\/html$/, MAX_HTML_BYTES);
+  return result.body.toString("utf8");
+}
+
+async function fetchPreviewImage(url: URL): Promise<string> {
+  const result = await fetchResource(
+    url,
+    "image/png,image/jpeg,image/webp,image/gif",
+    /^image\/(png|jpeg|webp|gif)$/,
+    MAX_IMAGE_BYTES,
+  );
+  return `data:${result.contentType};base64,${result.body.toString("base64")}`;
 }
 
 function decodeEntities(value: string): string {
@@ -140,9 +164,11 @@ export function extractLinkMetadata(html: string, fallbackTitle: string): LinkMe
   const titleTag = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1];
   const title = extractMeta(html, ["og:title", "twitter:title"]) ?? (titleTag ? decodeEntities(titleTag) : null);
   const description = extractMeta(html, ["og:description", "twitter:description", "description"]);
+  const imageUrl = extractMeta(html, ["og:image", "twitter:image"]);
   return {
     title: (title || fallbackTitle).slice(0, 200),
     description: description ? description.slice(0, 400) : null,
+    imageUrl,
   };
 }
 
@@ -171,7 +197,16 @@ export default async function handler(
   try {
     const url = new URL(rawUrl);
     const html = await fetchHtml(url);
-    return respond(response, 200, extractLinkMetadata(html, url.hostname));
+    const metadata = extractLinkMetadata(html, url.hostname);
+    let image: string | null = null;
+    if (metadata.imageUrl) {
+      try {
+        image = await fetchPreviewImage(new URL(metadata.imageUrl, url));
+      } catch {
+        // A missing or unsafe image does not prevent the text preview from working.
+      }
+    }
+    return respond(response, 200, { title: metadata.title, description: metadata.description, image });
   } catch {
     return respond(response, 502, { error: "preview_unavailable" });
   }

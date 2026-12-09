@@ -19,14 +19,23 @@ describe("extractLinkMetadata", () => {
       '<meta property="og:title" content="Hochzeit &amp; Mehr"><meta property="og:description" content="Alles &quot;wunderbar&quot;">',
       "example.de",
     );
-    expect(metadata).toEqual({ title: "Hochzeit & Mehr", description: 'Alles "wunderbar"' });
+    expect(metadata).toEqual({
+      title: "Hochzeit & Mehr",
+      description: 'Alles "wunderbar"',
+      imageUrl: null,
+    });
   });
 
   it("falls back to the page title and hostname", () => {
     expect(extractLinkMetadata("<title>Unsere Seite</title>", "example.de")).toEqual({
       title: "Unsere Seite",
       description: null,
+      imageUrl: null,
     });
-    expect(extractLinkMetadata("", "example.de")).toEqual({ title: "example.de", description: null });
+    expect(extractLinkMetadata('<meta property="og:image" content="/preview.jpg">', "example.de")).toEqual({
+      title: "example.de",
+      description: null,
+      imageUrl: "/preview.jpg",
+    });
   });
 });
