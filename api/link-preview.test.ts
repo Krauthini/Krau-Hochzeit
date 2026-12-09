@@ -38,4 +38,10 @@ describe("extractLinkMetadata", () => {
       imageUrl: "/preview.jpg",
     });
   });
+
+  it("decodes HTML entities only once", () => {
+    expect(extractLinkMetadata('<meta property="og:title" content="&amp;lt;venue&amp;gt;">', "example.de").title).toBe(
+      "&lt;venue&gt;",
+    );
+  });
 });
