@@ -9,6 +9,8 @@ import type { Wedding } from "../types/wedding";
 
 export interface AppData {
   wedding: Wedding;
+  /** Reloads the current wedding and its data from Supabase. */
+  refreshData: () => Promise<boolean>;
   /** Saves the wedding settings. Resolves to false if saving failed. */
   saveWedding: (wedding: Wedding) => Promise<boolean>;
   members: WeddingMember[];

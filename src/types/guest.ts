@@ -18,6 +18,7 @@ export interface Guest {
   plus_one: boolean;
   children: number;
   dietary_requirements: string;
+  tags: string[];
   notes: string;
 }
 

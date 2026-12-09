@@ -42,7 +42,11 @@ export default function GuestsPage() {
   const isEditingExisting = editing !== null && editing !== "new";
   const summary = summarizeGuests(guests);
   const needle = query.trim().toLowerCase();
-  const visible = sortGuests(guests).filter((guest) => guestName(guest).toLowerCase().includes(needle));
+  const visible = sortGuests(guests).filter(
+    (guest) =>
+      guestName(guest).toLocaleLowerCase("de").includes(needle) ||
+      guest.tags.some((tag) => tag.toLocaleLowerCase("de").includes(needle)),
+  );
 
   return (
     <>

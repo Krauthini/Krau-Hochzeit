@@ -30,6 +30,15 @@ export default function GuestCard({ guest, onEdit, onRsvpChange }: GuestCardProp
         {name}
       </button>
       <p className="mt-1 text-xs text-stone-500">{details.join(" · ")}</p>
+      {guest.tags.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Tags">
+          {guest.tags.map((tag) => (
+            <li key={tag} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs text-stone-600">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-3">
         <RsvpSelect
           guestName={name}
