@@ -3,10 +3,12 @@ import { useAppData } from "../../app/appData";
 import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import EmptyState from "../../components/EmptyState";
+import Field, { inputClass } from "../../components/Field";
 import PageHeader from "../../components/PageHeader";
-import { VENDOR_TYPE_LABELS } from "../../lib/labels";
+import { OPINION_ICONS, OPINION_LABELS, VENDOR_TYPE_LABELS } from "../../lib/labels";
 import { useAuth } from "../auth/authContext";
 import {
+  OPINIONS,
   VENDOR_TYPES,
   type OpinionDraft,
   type Vendor,
@@ -16,6 +18,7 @@ import {
 } from "../../types/vendor";
 import VendorCard from "./VendorCard";
 import VendorForm from "./VendorForm";
+import { filterVendors, type PartnerReviewFilter, type VendorRatingFilter } from "./vendorFilters";
 
 export default function VendorsPage() {
   const { vendors, vendorActions, vendorOpinions, opinionActions, members } = useAppData();
@@ -24,6 +27,8 @@ export default function VendorsPage() {
   const [editing, setEditing] = useState<Vendor | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Vendor | null>(null);
   const [typeFilter, setTypeFilter] = useState<VendorType | "all">("all");
+  const [ratingFilter, setRatingFilter] = useState<VendorRatingFilter>("all");
+  const [partnerReviewFilter, setPartnerReviewFilter] = useState<PartnerReviewFilter>("all");
 
   function myOpinionOn(vendorId: string) {
     return vendorOpinions.find((item) => item.vendor_id === vendorId && item.user_id === userId);
@@ -31,7 +36,8 @@ export default function VendorsPage() {
 
   function saveVendor(input: VendorInput, draft: OpinionDraft) {
     if (!editing) return;
-    const vendorId = editing === "new" ? vendorActions.add(input) : editing.id;
+    const vendorId =
+      editing === "new" ? vendorActions.add({ ...input, needs_partner_review: false }) : editing.id;
     if (editing !== "new") vendorActions.update(editing.id, input);
 
     // Everyone only ever writes their own opinion row. An empty one is removed.
@@ -45,6 +51,10 @@ export default function VendorsPage() {
 
   function changeStatus(id: string, status: VendorStatus) {
     vendorActions.update(id, { status });
+  }
+
+  function changePartnerReview(id: string, needsReview: boolean) {
+    vendorActions.update(id, { needs_partner_review: needsReview });
   }
 
   function removeVendor(id: string) {
@@ -63,7 +73,11 @@ export default function VendorsPage() {
   // If the last vendor of the selected type is deleted, fall back to "all".
   const activeFilter: VendorType | "all" =
     typeFilter !== "all" && typesInUse.includes(typeFilter) ? typeFilter : "all";
-  const visible = activeFilter === "all" ? sorted : sorted.filter((vendor) => vendor.vendor_type === activeFilter);
+  const visible = filterVendors(sorted, vendorOpinions, {
+    type: activeFilter,
+    rating: ratingFilter,
+    partnerReview: partnerReviewFilter,
+  });
 
   return (
     <>
@@ -80,6 +94,43 @@ export default function VendorsPage() {
         />
       ) : (
         <>
+          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            <Field label="Bewertung">
+              <select
+                className={inputClass}
+                value={ratingFilter}
+                onChange={(event) => setRatingFilter(event.target.value as VendorRatingFilter)}
+              >
+                <option value="all">Alle Bewertungen</option>
+                <optgroup label="Meinung">
+                  {OPINIONS.map((opinion) => (
+                    <option key={opinion} value={opinion}>
+                      {OPINION_ICONS[opinion]} {OPINION_LABELS[opinion]}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Sterne">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <option key={rating} value={`stars-${rating}`}>
+                      {"★".repeat(rating)} ({rating})
+                    </option>
+                  ))}
+                </optgroup>
+                <option value="unrated">Noch nicht bewertet</option>
+              </select>
+            </Field>
+            <Field label="Partner-Markierung">
+              <select
+                className={inputClass}
+                value={partnerReviewFilter}
+                onChange={(event) => setPartnerReviewFilter(event.target.value as PartnerReviewFilter)}
+              >
+                <option value="all">Alle Einträge</option>
+                <option value="marked">Zur gemeinsamen Ansicht markiert</option>
+              </select>
+            </Field>
+          </div>
+
           <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
             {(["all", ...typesInUse] as const).map((value) => {
               const active = activeFilter === value;
@@ -99,18 +150,38 @@ export default function VendorsPage() {
             })}
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {visible.map((vendor) => (
-              <VendorCard
-                key={vendor.id}
-                vendor={vendor}
-                opinions={vendorOpinions.filter((item) => item.vendor_id === vendor.id)}
-                members={members}
-                onEdit={(item) => setEditing(item)}
-                onStatusChange={changeStatus}
-              />
-            ))}
-          </div>
+          {visible.length > 0 ? (
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {visible.map((vendor) => (
+                <VendorCard
+                  key={vendor.id}
+                  vendor={vendor}
+                  opinions={vendorOpinions.filter((item) => item.vendor_id === vendor.id)}
+                  members={members}
+                  onEdit={(item) => setEditing(item)}
+                  onStatusChange={changeStatus}
+                  onPartnerReviewChange={changePartnerReview}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Keine passenden Einträge"
+              description="Passe die Filter an, um weitere Locations und Dienstleister zu sehen."
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setTypeFilter("all");
+                    setRatingFilter("all");
+                    setPartnerReviewFilter("all");
+                  }}
+                >
+                  Filter zurücksetzen
+                </Button>
+              }
+            />
+          )}
         </>
       )}
 
