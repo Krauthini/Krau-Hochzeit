@@ -1,5 +1,4 @@
 import { formatEuro } from "../../utils/format";
-import { displayUrl } from "../../utils/url";
 import { OPINION_ICONS, OPINION_LABELS, VENDOR_STATUS_LABELS, VENDOR_TYPE_LABELS } from "../../lib/labels";
 import { memberName } from "../../lib/members";
 import type { WeddingMember } from "../../types/member";

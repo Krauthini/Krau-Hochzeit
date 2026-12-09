@@ -12,7 +12,7 @@ interface LinkMetadata {
   description: string | null;
 }
 
-function isPublicIpv4(address: string): boolean {
+export function isPublicIpv4(address: string): boolean {
   if (isIP(address) !== 4) return false;
   const [first, second, third] = address.split(".").map(Number);
 

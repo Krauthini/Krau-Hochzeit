@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { displayUrl } from "../../utils/url";
+import { displayUrl, toSafeWebsite } from "../../utils/url";
 
 interface PreviewMetadata {
   title: string;
@@ -9,12 +9,15 @@ interface PreviewMetadata {
 
 export default function WebsitePreview({ website }: { website: string }) {
   const [metadata, setMetadata] = useState<PreviewMetadata | null>(null);
+  const safeWebsite = toSafeWebsite(website);
 
   useEffect(() => {
     let active = true;
     setMetadata(null);
 
-    fetch(`/api/link-preview?url=${encodeURIComponent(website)}`)
+    if (!safeWebsite) return;
+
+    fetch(`/api/link-preview?url=${encodeURIComponent(safeWebsite)}`)
       .then((response) => {
         if (!response.ok) throw new Error("Preview unavailable");
         return response.json() as Promise<PreviewMetadata>;
@@ -29,13 +32,14 @@ export default function WebsitePreview({ website }: { website: string }) {
     return () => {
       active = false;
     };
-  }, [website]);
+  }, [safeWebsite]);
 
-  const hostname = new URL(website).hostname;
+  if (!safeWebsite) return <p className="break-all text-sm text-stone-500">{displayUrl(website)}</p>;
+  const hostname = new URL(safeWebsite).hostname;
 
   return (
     <a
-      href={website}
+      href={safeWebsite}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-start justify-between gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 text-left hover:bg-stone-100"
@@ -45,7 +49,7 @@ export default function WebsitePreview({ website }: { website: string }) {
         {metadata?.description && (
           <span className="mt-1 line-clamp-2 block text-xs text-stone-600">{metadata.description}</span>
         )}
-        <span className="mt-1 block truncate text-xs text-stone-500">{displayUrl(website)}</span>
+        <span className="mt-1 block truncate text-xs text-stone-500">{displayUrl(safeWebsite)}</span>
       </span>
       <ExternalLink size={16} className="mt-0.5 shrink-0 text-stone-500" aria-hidden="true" />
     </a>
