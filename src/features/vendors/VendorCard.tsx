@@ -24,60 +24,59 @@ export default function VendorCard({ vendor, opinions, members, onEdit, onStatus
   if (vendor.quoted_cost !== null) costs.push(`Angebot ${formatEuro(vendor.quoted_cost)}`);
 
   return (
-    <article className="relative flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+    <article className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
       <button
         type="button"
-        aria-label={`Eintrag „${vendor.name}“ bearbeiten`}
         onClick={() => onEdit(vendor)}
-        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      />
-      <div className="relative z-10 flex flex-col gap-3 pointer-events-none">
-        <div>
-          <p className="break-words font-medium">{vendor.name}</p>
-          <p className="text-xs text-stone-500">{VENDOR_TYPE_LABELS[vendor.vendor_type]}</p>
-        </div>
-
-        {vendor.website && <WebsitePreview website={vendor.website} />}
+        className="flex flex-col gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        aria-label={`Eintrag „${vendor.name}“ bearbeiten`}
+      >
+        <span className="block">
+          <span className="block break-words font-medium">{vendor.name}</span>
+          <span className="block text-xs text-stone-500">{VENDOR_TYPE_LABELS[vendor.vendor_type]}</span>
+        </span>
 
         {(place || drive.length > 0) && (
-          <p className="text-sm text-stone-600">
+          <span className="text-sm text-stone-600">
             {place}
             {place && drive.length > 0 && " · "}
             {drive.length > 0 && `Fahrt ${drive.join(" / ")}`}
-          </p>
+          </span>
         )}
 
-        {costs.length > 0 && <p className="text-sm text-stone-600">{costs.join(" · ")}</p>}
+        {costs.length > 0 && <span className="text-sm text-stone-600">{costs.join(" · ")}</span>}
 
         {opinions.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm text-stone-600">
+          <span className="flex flex-col gap-1 text-sm text-stone-600">
             {opinions.map((item) => {
               const member = members.find((m) => m.user_id === item.user_id);
               return (
-                <li key={item.id}>
+                <span key={item.id}>
                   <span className="font-medium">{member ? memberName(member) : "Unbekannt"}:</span>{" "}
                   {item.opinion && `${OPINION_ICONS[item.opinion]} ${OPINION_LABELS[item.opinion]}`}
                   {item.rating !== null && ` ${"★".repeat(item.rating)}`}
                   {item.notes && <span className="block text-xs text-stone-500">{item.notes}</span>}
-                </li>
+                </span>
               );
             })}
-          </ul>
+          </span>
         )}
+      </button>
 
-        <select
-          aria-label={`Status von ${vendor.name}`}
-          value={vendor.status}
-          onChange={(event) => onStatusChange(vendor.id, event.target.value as VendorStatus)}
-          className="pointer-events-auto mt-auto w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm"
-        >
-          {VENDOR_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {VENDOR_STATUS_LABELS[status]}
-            </option>
-          ))}
-        </select>
-      </div>
+      {vendor.website && <WebsitePreview website={vendor.website} />}
+
+      <select
+        aria-label={`Status von ${vendor.name}`}
+        value={vendor.status}
+        onChange={(event) => onStatusChange(vendor.id, event.target.value as VendorStatus)}
+        className="mt-auto w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm"
+      >
+        {VENDOR_STATUSES.map((status) => (
+          <option key={status} value={status}>
+            {VENDOR_STATUS_LABELS[status]}
+          </option>
+        ))}
+      </select>
     </article>
   );
 }
