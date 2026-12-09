@@ -10,6 +10,7 @@ import DashboardPage from "./features/dashboard/DashboardPage";
 import FeedbackPage from "./features/feedback/FeedbackPage";
 import GuestsPage from "./features/guests/GuestsPage";
 import InboxPage from "./features/inbox/InboxPage";
+import InspirationPage from "./features/inspiration/InspirationPage";
 import SettingsPage from "./features/settings/SettingsPage";
 import TasksPage from "./features/tasks/TasksPage";
 import VendorsPage from "./features/vendors/VendorsPage";
@@ -76,6 +77,7 @@ function AppRoutes() {
                 <Route path="tasks" element={<TasksPage />} />
                 <Route path="guests" element={<GuestsPage />} />
                 <Route path="vendors" element={<VendorsPage />} />
+                <Route path="inspiration" element={<InspirationPage />} />
                 <Route path="budget" element={<BudgetPage />} />
                 <Route path="inbox" element={<InboxPage />} />
                 <Route path="feedback" element={<FeedbackPage />} />

@@ -178,6 +178,7 @@ export default function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
+              aria-label={item.label}
               className={({ isActive }) =>
                 [
                   "flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 text-center text-[10px] leading-tight sm:text-[11px]",
@@ -186,7 +187,7 @@ export default function AppLayout() {
               }
             >
               <Icon size={20} aria-hidden="true" />
-              {item.label}
+              {item.mobileLabel ?? item.label}
             </NavLink>
           );
         })}

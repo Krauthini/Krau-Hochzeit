@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MessageSquarePlus,
+  Images,
   Settings,
   Store,
   Users,
@@ -13,6 +14,7 @@ import {
 export interface NavItem {
   to: string;
   label: string;
+  mobileLabel?: string;
   icon: LucideIcon;
 }
 
@@ -21,7 +23,8 @@ export const PRIMARY_NAV: NavItem[] = [
   { to: "/", label: "Übersicht", icon: LayoutDashboard },
   { to: "/tasks", label: "Aufgaben", icon: ListChecks },
   { to: "/guests", label: "Gäste", icon: Users },
-  { to: "/vendors", label: "Dienstleister", icon: Store },
+  { to: "/vendors", label: "Dienstleister", mobileLabel: "Anbieter", icon: Store },
+  { to: "/inspiration", label: "Inspiration", icon: Images },
   { to: "/budget", label: "Budget", icon: Wallet },
 ];
 
