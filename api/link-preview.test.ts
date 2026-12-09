@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { extractLinkMetadata, isPublicIpv4 } from "./link-preview";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extractLinkMetadata, isPublicIpv4, requestPage } from "./link-preview";
+
+describe("requestPage", () => {
+  it("uses the verified IPv4 address with Node's HTTP lookup contract", async () => {
+    const server = createServer((_request, response) => response.end("ok"));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const response = await requestPage(new URL(`http://example.com:${port}/`), "127.0.0.1", "text/html");
+      const chunks: Buffer[] = [];
+      for await (const chunk of response) chunks.push(Buffer.from(chunk));
+      expect(Buffer.concat(chunks).toString()).toBe("ok");
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+    }
+  });
+});
 
 describe("isPublicIpv4", () => {
   it("accepts public IPv4 addresses", () => {

@@ -4,7 +4,7 @@ import { isIP } from "node:net";
 import { request as httpsRequest } from "node:https";
 
 const MAX_HTML_BYTES = 512 * 1024;
-const MAX_IMAGE_BYTES = 512 * 1024;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const REQUEST_TIMEOUT_MS = 5_000;
 
@@ -46,13 +46,14 @@ async function publicAddress(hostname: string): Promise<string> {
   return addresses[0].address;
 }
 
-function requestPage(url: URL, address: string, accept: string): Promise<IncomingMessage> {
+export function requestPage(url: URL, address: string, accept: string): Promise<IncomingMessage> {
   const request = url.protocol === "https:" ? httpsRequest : httpRequest;
 
   return new Promise((resolve, reject) => {
     const outgoing = request(
       url,
       {
+        family: 4,
         headers: {
           accept,
           "accept-encoding": "identity",
@@ -75,7 +76,7 @@ async function fetchResource(
   contentTypePattern: RegExp,
   maxBytes: number,
   redirects = 0,
-): Promise<{ body: Buffer; contentType: string }> {
+): Promise<{ body: Buffer; contentType: string; url: URL }> {
   if (
     !["http:", "https:"].includes(url.protocol) ||
     url.username !== "" ||
@@ -114,12 +115,12 @@ async function fetchResource(
     }
     chunks.push(buffer);
   }
-  return { body: Buffer.concat(chunks), contentType };
+  return { body: Buffer.concat(chunks), contentType, url };
 }
 
-async function fetchHtml(url: URL): Promise<string> {
+async function fetchHtml(url: URL): Promise<{ html: string; url: URL }> {
   const result = await fetchResource(url, "text/html", /^text\/html$/, MAX_HTML_BYTES);
-  return result.body.toString("utf8");
+  return { html: result.body.toString("utf8"), url: result.url };
 }
 
 async function fetchPreviewImage(url: URL): Promise<string> {
@@ -174,7 +175,7 @@ export function extractLinkMetadata(html: string, fallbackTitle: string): LinkMe
 
 function respond(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, {
-    "cache-control": "public, max-age=3600, stale-while-revalidate=86400",
+    "cache-control": status === 200 ? "public, max-age=3600, stale-while-revalidate=86400" : "no-store",
     "content-type": "application/json; charset=utf-8",
     "x-content-type-options": "nosniff",
   });
@@ -196,12 +197,12 @@ export default async function handler(
 
   try {
     const url = new URL(rawUrl);
-    const html = await fetchHtml(url);
+    const { html, url: finalUrl } = await fetchHtml(url);
     const metadata = extractLinkMetadata(html, url.hostname);
     let image: string | null = null;
     if (metadata.imageUrl) {
       try {
-        image = await fetchPreviewImage(new URL(metadata.imageUrl, url));
+        image = await fetchPreviewImage(new URL(metadata.imageUrl, finalUrl));
       } catch {
         // A missing or unsafe image does not prevent the text preview from working.
       }

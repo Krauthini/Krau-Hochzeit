@@ -10,6 +10,7 @@ interface PreviewMetadata {
 
 export default function WebsitePreview({ website }: { website: string }) {
   const [loadedPreview, setLoadedPreview] = useState<{ website: string; metadata: PreviewMetadata } | null>(null);
+  const [failedWebsite, setFailedWebsite] = useState<string | null>(null);
   const safeWebsite = toSafeWebsite(website);
 
   useEffect(() => {
@@ -23,10 +24,13 @@ export default function WebsitePreview({ website }: { website: string }) {
         return response.json() as Promise<PreviewMetadata>;
       })
       .then((data) => {
-        if (active) setLoadedPreview({ website: safeWebsite, metadata: data });
+        if (active) {
+          setLoadedPreview({ website: safeWebsite, metadata: data });
+          setFailedWebsite(null);
+        }
       })
       .catch(() => {
-        if (active) setLoadedPreview(null);
+        if (active) setFailedWebsite(safeWebsite);
       });
 
     return () => {
@@ -53,6 +57,9 @@ export default function WebsitePreview({ website }: { website: string }) {
             <span className="mt-1 line-clamp-2 block text-xs text-stone-600">{metadata.description}</span>
           )}
           <span className="mt-1 block truncate text-xs text-stone-500">{displayUrl(safeWebsite)}</span>
+          {(failedWebsite === safeWebsite || (metadata && !metadata.image)) && (
+            <span className="mt-1 block text-xs text-stone-500">Keine Bildvorschau verfügbar</span>
+          )}
         </span>
         <ExternalLink size={16} className="mt-0.5 shrink-0 text-stone-500" aria-hidden="true" />
       </span>
