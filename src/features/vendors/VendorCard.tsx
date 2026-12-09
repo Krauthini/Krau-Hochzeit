@@ -4,6 +4,7 @@ import { OPINION_ICONS, OPINION_LABELS, VENDOR_STATUS_LABELS, VENDOR_TYPE_LABELS
 import { memberName } from "../../lib/members";
 import type { WeddingMember } from "../../types/member";
 import { VENDOR_STATUSES, type Vendor, type VendorOpinion, type VendorStatus } from "../../types/vendor";
+import WebsitePreview from "./WebsitePreview";
 
 interface VendorCardProps {
   vendor: Vendor;
@@ -36,16 +37,7 @@ export default function VendorCard({ vendor, opinions, members, onEdit, onStatus
         <p className="text-xs text-stone-500">{VENDOR_TYPE_LABELS[vendor.vendor_type]}</p>
       </div>
 
-      {vendor.website && (
-        <a
-          href={vendor.website}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="break-all text-sm text-accent underline-offset-2 hover:underline"
-        >
-          {displayUrl(vendor.website)}
-        </a>
-      )}
+      {vendor.website && <WebsitePreview website={vendor.website} />}
 
       {(place || drive.length > 0) && (
         <p className="text-sm text-stone-600">
