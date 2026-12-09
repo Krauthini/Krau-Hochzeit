@@ -49,6 +49,7 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
   const [weddingStatus, setWeddingStatus] = useState<LoadStatus>("loading");
   const [members, setMembers] = useState<WeddingMember[]>([]);
   const [membersStatus, setMembersStatus] = useState<LoadStatus>("loading");
+  const [refreshError, setRefreshError] = useState(false);
 
   async function refreshMembers() {
     const { data, error } = await requireSupabase().rpc("list_wedding_members", { wid: weddingId });
@@ -108,6 +109,38 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
     return !error;
   }
 
+  async function refreshData(): Promise<boolean> {
+    setRefreshError(false);
+    try {
+      const [, , , , , , memberResult, weddingResult] = await Promise.all([
+        tasks.refresh(),
+        guests.refresh(),
+        vendors.refresh(),
+        opinions.refresh(),
+        budget.refresh(),
+        inbox.refresh(),
+        requireSupabase().rpc("list_wedding_members", { wid: weddingId }),
+        requireSupabase()
+          .from("weddings")
+          .select("name, wedding_date, location_region, budget_target")
+          .eq("id", weddingId)
+          .single(),
+      ]);
+      if (memberResult.error) throw memberResult.error;
+      if (weddingResult.error || !weddingResult.data) throw weddingResult.error;
+
+      setMembers((memberResult.data ?? []) as WeddingMember[]);
+      const row = weddingResult.data as WeddingRow;
+      setWedding({ name: row.name, date: row.wedding_date, region: row.location_region });
+      setBudgetTarget(row.budget_target === null ? null : Number(row.budget_target));
+      return true;
+    } catch (caught) {
+      console.error("Could not refresh wedding data", caught);
+      setRefreshError(true);
+      return false;
+    }
+  }
+
   const statuses = [tasks, guests, vendors, opinions, budget, inbox].map((part) => part.status);
   statuses.push(weddingStatus, membersStatus);
   if (statuses.includes("error")) {
@@ -125,6 +158,7 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
 
   const value: AppData = {
     wedding,
+    refreshData,
     saveWedding: async (next) => {
       const saved = await updateWeddingRow({
         name: next.name,
@@ -194,6 +228,14 @@ export default function AppDataProvider({ weddingId, children }: { weddingId: st
             <button type="button" className="font-medium underline" onClick={() => setSaveError(false)}>
               Schließen
             </button>
+          </div>
+        )}
+        {refreshError && (
+          <div
+            role="alert"
+            className="fixed inset-x-3 top-16 z-50 mx-auto max-w-md rounded-xl border border-rose-200 bg-rose-50 p-3 text-center text-sm text-rose-800 shadow-lg"
+          >
+            Die Aktualisierung ist fehlgeschlagen. Bitte versuche es erneut.
           </div>
         )}
         {children}

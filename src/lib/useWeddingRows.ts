@@ -85,5 +85,9 @@ export function useWeddingRows<T extends { id: string }>(
     },
   };
 
-  return { rows, status, actions };
+  async function refresh(): Promise<void> {
+    setRows(await selectRows<T>(table, weddingId));
+  }
+
+  return { rows, status, actions, refresh };
 }

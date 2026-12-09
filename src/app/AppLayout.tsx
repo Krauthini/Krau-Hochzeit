@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router";
-import { Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import banner from "../assets/krau-hochzeit-banner.png";
 import Button from "../components/Button";
+import { useAppData } from "./appData";
 import QuickAddDialog from "../features/inbox/QuickAddDialog";
 import WeddingSwitcher from "../features/weddings/WeddingSwitcher";
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from "../lib/navigation";
+
+const REFRESH_THRESHOLD = 72;
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return [
@@ -28,9 +31,86 @@ function SidebarLink({ item }: { item: NavItem }) {
 
 export default function AppLayout() {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshingRef = useRef(false);
+  const { refreshData } = useAppData();
+
+  useEffect(() => {
+    let startY: number | null = null;
+    let distance = 0;
+
+    function handleTouchStart(event: TouchEvent) {
+      if (window.scrollY > 0 || event.touches.length !== 1 || refreshingRef.current) return;
+      startY = event.touches[0].clientY;
+      distance = 0;
+    }
+
+    function handleTouchMove(event: TouchEvent) {
+      if (startY === null || event.touches.length !== 1) return;
+      if (window.scrollY > 0) {
+        startY = null;
+        distance = 0;
+        setPullDistance(0);
+        return;
+      }
+
+      const nextDistance = event.touches[0].clientY - startY;
+      if (nextDistance <= 0) return;
+      if (event.cancelable) event.preventDefault();
+      distance = Math.min(nextDistance, REFRESH_THRESHOLD + 20);
+      setPullDistance(distance);
+    }
+
+    function handleTouchEnd() {
+      const shouldRefresh = distance >= REFRESH_THRESHOLD && !refreshingRef.current;
+      startY = null;
+      distance = 0;
+      setPullDistance(0);
+      if (!shouldRefresh) return;
+
+      refreshingRef.current = true;
+      setRefreshing(true);
+      void refreshData().finally(() => {
+        refreshingRef.current = false;
+        setRefreshing(false);
+      });
+    }
+
+    function handleTouchCancel() {
+      startY = null;
+      distance = 0;
+      setPullDistance(0);
+    }
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchCancel);
+    };
+  }, [refreshData]);
 
   return (
     <div className="min-h-dvh">
+      {(pullDistance > 0 || refreshing) && (
+        <div
+          role="status"
+          className="fixed left-1/2 top-[4.25rem] z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm text-stone-700 shadow-md md:hidden"
+        >
+          <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+          {refreshing
+            ? "Aktualisiere …"
+            : pullDistance >= REFRESH_THRESHOLD
+              ? "Loslassen zum Aktualisieren"
+              : "Zum Aktualisieren ziehen"}
+        </div>
+      )}
+
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-stone-200 bg-white p-4 md:flex">
         <img src={banner} alt="Krau-Hochzeit" className="w-full" />
