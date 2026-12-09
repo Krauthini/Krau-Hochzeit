@@ -31,7 +31,8 @@ export default function VendorsPage() {
 
   function saveVendor(input: VendorInput, draft: OpinionDraft) {
     if (!editing) return;
-    const vendorId = editing === "new" ? vendorActions.add(input) : editing.id;
+    const vendorId =
+      editing === "new" ? vendorActions.add({ ...input, needs_partner_review: false }) : editing.id;
     if (editing !== "new") vendorActions.update(editing.id, input);
 
     // Everyone only ever writes their own opinion row. An empty one is removed.
@@ -45,6 +46,10 @@ export default function VendorsPage() {
 
   function changeStatus(id: string, status: VendorStatus) {
     vendorActions.update(id, { status });
+  }
+
+  function changePartnerReview(id: string, needsReview: boolean) {
+    vendorActions.update(id, { needs_partner_review: needsReview });
   }
 
   function removeVendor(id: string) {
@@ -108,6 +113,7 @@ export default function VendorsPage() {
                 members={members}
                 onEdit={(item) => setEditing(item)}
                 onStatusChange={changeStatus}
+                onPartnerReviewChange={changePartnerReview}
               />
             ))}
           </div>

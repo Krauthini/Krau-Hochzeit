@@ -33,6 +33,7 @@ export interface Vendor {
   name: string;
   vendor_type: VendorType;
   status: VendorStatus;
+  needs_partner_review: boolean;
   /** Normalised http(s) URL or null. See utils/url.ts. */
   website: string | null;
   address: string;
@@ -48,7 +49,7 @@ export interface Vendor {
   notes: string;
 }
 
-export type VendorInput = Omit<Vendor, "id">;
+export type VendorInput = Omit<Vendor, "id" | "needs_partner_review">;
 
 export const OPINIONS = ["like", "neutral", "dislike"] as const;
 export type Opinion = (typeof OPINIONS)[number];

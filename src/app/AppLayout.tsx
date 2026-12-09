@@ -131,12 +131,12 @@ export default function AppLayout() {
       </aside>
 
       {/* Mobile header */}
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
-        <div className="flex min-w-0 items-center gap-2">
-          <img src={banner} alt="Krau-Hochzeit" className="h-9 w-auto shrink-0" />
-          <WeddingSwitcher className="min-w-0 max-w-24" />
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-stone-200 bg-white/95 px-3 py-3 backdrop-blur md:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <img src={banner} alt="Krau-Hochzeit" className="h-8 w-auto max-w-28 shrink-0 object-contain object-left" />
+          <WeddingSwitcher className="min-w-0 max-w-20" />
         </div>
-        <div className="flex gap-1">
+        <div className="flex shrink-0 gap-0.5">
           {SECONDARY_NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -144,16 +144,16 @@ export default function AppLayout() {
                 key={item.to}
                 to={item.to}
                 aria-label={item.label}
-                className="rounded-lg p-2 text-stone-600 hover:bg-stone-100"
+                className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
               >
-                <Icon size={20} aria-hidden="true" />
+                <Icon size={18} aria-hidden="true" />
               </NavLink>
             );
           })}
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 md:ml-60 md:px-8 md:pb-10 md:pt-10">
+      <main className="mx-auto max-w-5xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:ml-60 md:px-8 md:pb-10 md:pt-10">
         <Outlet />
       </main>
 
@@ -162,7 +162,7 @@ export default function AppLayout() {
         type="button"
         aria-label="Schnell erfassen"
         onClick={() => setQuickAddOpen(true)}
-        className="fixed bottom-24 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lg md:hidden"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lg md:hidden"
       >
         <Plus size={24} aria-hidden="true" />
       </button>
@@ -180,7 +180,7 @@ export default function AppLayout() {
               to={item.to}
               className={({ isActive }) =>
                 [
-                  "flex flex-1 flex-col items-center gap-1 py-2 text-[11px]",
+                  "flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 text-center text-[10px] leading-tight sm:text-[11px]",
                   isActive ? "text-accent" : "text-stone-500",
                 ].join(" ")
               }

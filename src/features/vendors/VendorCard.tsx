@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import { formatEuro } from "../../utils/format";
 import { OPINION_ICONS, OPINION_LABELS, VENDOR_STATUS_LABELS, VENDOR_TYPE_LABELS } from "../../lib/labels";
 import { memberName } from "../../lib/members";
@@ -12,9 +13,17 @@ interface VendorCardProps {
   members: WeddingMember[];
   onEdit: (vendor: Vendor) => void;
   onStatusChange: (id: string, status: VendorStatus) => void;
+  onPartnerReviewChange: (id: string, needsReview: boolean) => void;
 }
 
-export default function VendorCard({ vendor, opinions, members, onEdit, onStatusChange }: VendorCardProps) {
+export default function VendorCard({
+  vendor,
+  opinions,
+  members,
+  onEdit,
+  onStatusChange,
+  onPartnerReviewChange,
+}: VendorCardProps) {
   const place = [vendor.address, vendor.country].filter(Boolean).join(", ");
   const drive: string[] = [];
   if (vendor.drive_minutes !== null) drive.push(`${vendor.drive_minutes} Min.`);
@@ -34,6 +43,12 @@ export default function VendorCard({ vendor, opinions, members, onEdit, onStatus
         <span className="block">
           <span className="block break-words font-medium">{vendor.name}</span>
           <span className="block text-xs text-stone-500">{VENDOR_TYPE_LABELS[vendor.vendor_type]}</span>
+          {vendor.needs_partner_review && (
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900">
+              <Eye size={14} aria-hidden="true" />
+              Gemeinsam ansehen
+            </span>
+          )}
         </span>
 
         {(place || drive.length > 0) && (
@@ -64,6 +79,16 @@ export default function VendorCard({ vendor, opinions, members, onEdit, onStatus
       </button>
 
       {vendor.website && <WebsitePreview website={vendor.website} />}
+
+      <button
+        type="button"
+        onClick={() => onPartnerReviewChange(vendor.id, !vendor.needs_partner_review)}
+        aria-pressed={vendor.needs_partner_review}
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 hover:bg-stone-50"
+      >
+        {vendor.needs_partner_review ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        {vendor.needs_partner_review ? "Markierung entfernen" : "Partner soll sich das ansehen"}
+      </button>
 
       <select
         aria-label={`Status von ${vendor.name}`}
