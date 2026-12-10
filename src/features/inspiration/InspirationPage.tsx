@@ -5,6 +5,7 @@ import Field, { inputClass } from "../../components/Field";
 import PageHeader from "../../components/PageHeader";
 import { toSafeWebsite } from "../../utils/url";
 import { useAuth } from "../auth/authContext";
+import { getPastedImages } from "./clipboard";
 import { preparePhoto } from "./image";
 import { createBoard, deleteBoard, deleteItem, fetchBoards, fetchItems, renameBoard, updateItem, uploadItem, uploadReservedPhoto } from "./inspirationApi";
 import ItemDetailsForm from "./ItemDetailsForm";
@@ -239,6 +240,17 @@ function Gallery({ weddingId, board, onRename, onDelete, onBusyChange }: { weddi
     } finally { setWorking(false); }
   }
 
+  function pasteImages(event: React.ClipboardEvent<HTMLDivElement>) {
+    event.preventDefault();
+    const pasted = getPastedImages(event.clipboardData.items);
+    if (!pasted.length) {
+      setError("In der Zwischenablage wurde kein unterstütztes Bild gefunden. Nutze sonst „Fotos auswählen“.");
+      return;
+    }
+    setFiles((current) => [...current, ...pasted]);
+    setError(null);
+  }
+
   return <section aria-label={`Pinnwand ${board.name}`}>
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-serif text-xl break-words">{board.name}</h2>
@@ -262,8 +274,32 @@ function Gallery({ weddingId, board, onRename, onDelete, onBusyChange }: { weddi
       </ul>}
     <SafeDialog busy={busy} open={uploading} title="Fotos hinzufügen" onClose={() => { setUploading(false); setFiles([]); }}>
       {uploading && <ItemDetailsForm busy={busy} onSave={(details) => void upload(details)} onCancel={() => { setUploading(false); setFiles([]); }}>
+        <div>
+          <span className="mb-1.5 block text-sm font-medium text-stone-700">Aus der Zwischenablage einfügen</span>
+          <div
+            role="textbox"
+            aria-label="Bild aus der Zwischenablage einfügen"
+            aria-multiline="false"
+            contentEditable
+            suppressContentEditableWarning
+            onPaste={pasteImages}
+            className={`${inputClass} min-h-12 cursor-text`}
+          >
+            Hier tippen und ein kopiertes Bild einfügen
+          </div>
+          <p className="mt-1 text-xs text-stone-500">Auf dem iPhone das Feld gedrückt halten und „Einfügen“ wählen. Falls Safari das Bild nicht anbietet, nutze die Fotoauswahl darunter.</p>
+        </div>
         <Field label="Fotos auswählen"><input type="file" accept={ACCEPT} multiple className={inputClass}
-          onChange={(event) => setFiles(Array.from(event.target.files ?? []))} /></Field>
+          onChange={(event) => {
+            setFiles((current) => [...current, ...Array.from(event.target.files ?? [])]);
+            event.target.value = "";
+          }} /></Field>
+        {files.length > 0 && (
+          <div className="flex items-center justify-between gap-3 text-sm text-stone-600">
+            <span>{files.length} {files.length === 1 ? "Bild" : "Bilder"} ausgewählt</span>
+            <Button variant="secondary" disabled={busy} onClick={() => setFiles([])}>Auswahl leeren</Button>
+          </div>
+        )}
         <p className="text-sm text-stone-500">JPEG, PNG oder WebP, bis 20 MB pro Foto. HEIC nur, wenn der Browser es unterstützt; sonst bitte in JPEG umwandeln. Notiz und Link gelten für alle ausgewählten Fotos.</p>
         {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
       </ItemDetailsForm>}
