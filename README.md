@@ -30,3 +30,11 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Inspiration boards
+
+Apply the Supabase migrations to create the board tables and private `inspiration` storage
+bucket. Images are stored in Supabase, so monitor the project's storage and egress usage.
+The Free plan currently includes 1 GB of file storage, 5 GB of egress and 5 GB of cached
+egress; these limits can change. Check [Supabase pricing](https://supabase.com/pricing)
+before upgrading or exceeding the included quotas.
