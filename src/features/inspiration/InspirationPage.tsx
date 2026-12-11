@@ -7,7 +7,7 @@ import { toSafeWebsite } from "../../utils/url";
 import { useAuth } from "../auth/authContext";
 import { getPastedImages } from "./clipboard";
 import { preparePhoto } from "./image";
-import { createBoard, deleteBoard, deleteItem, fetchBoards, fetchItems, renameBoard, updateItem, uploadItem, uploadReservedPhoto } from "./inspirationApi";
+import { createBoard, deleteBoard, deleteItem, fetchBoards, fetchItems, InspirationUploadError, renameBoard, updateItem, uploadItem, uploadReservedPhoto } from "./inspirationApi";
 import ItemDetailsForm from "./ItemDetailsForm";
 import Photo from "./Photo";
 import SafeDialog from "./SafeDialog";
@@ -186,6 +186,7 @@ function Gallery({ weddingId, board, onRename, onDelete, onBusyChange }: { weddi
     if (!files.length) { setError("Bitte wähle mindestens ein Foto aus."); return; }
     setWorking(true);
     const failures: string[] = [];
+    let hasReservedUploadFailure = false;
     for (const file of files) {
       let photo: Blob;
       try {
@@ -196,14 +197,24 @@ function Gallery({ weddingId, board, onRename, onDelete, onBusyChange }: { weddi
       }
       try {
         await uploadItem(weddingId, board.id, photo, details);
-      } catch {
-        failures.push(`${file.name}: Upload fehlgeschlagen.`);
+      } catch (caught) {
+        if (caught instanceof InspirationUploadError && caught.stage === "upload") {
+          hasReservedUploadFailure = true;
+          failures.push(`${file.name}: Das Bild wurde nicht in Supabase gespeichert. Prüfe die Inspiration-Migration, deine Mitgliedschaft und die Verbindung.`);
+        } else {
+          failures.push(`${file.name}: Der Eintrag konnte nicht angelegt werden. Prüfe die Inspiration-Migration, deine Mitgliedschaft und die Verbindung.`);
+        }
       }
     }
     setFiles([]);
     setUploading(false);
     await refresh();
-    if (failures.length) setError(`${failures.join(" ")} Unvollständige Einträge bleiben sichtbar; dort kannst du den Upload oder das Löschen erneut versuchen.`);
+    if (failures.length) {
+      const retryHelp = hasReservedUploadFailure
+        ? "Der unvollständige Eintrag bleibt sichtbar; öffne ihn, um den Upload erneut zu versuchen oder ihn zu löschen."
+        : "";
+      setError(`${failures.join(" ")} ${retryHelp}`);
+    }
     setWorking(false);
   }
 

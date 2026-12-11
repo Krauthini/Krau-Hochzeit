@@ -6,7 +6,7 @@ vi.mock("../../lib/supabase", () => ({
   requireSupabase: () => ({ from: mocks.from, storage: { from: mocks.storageFrom } }),
 }));
 
-import { deleteBoard, deleteItem, loadPhoto, uploadItem } from "./inspirationApi";
+import { deleteBoard, deleteItem, InspirationUploadError, loadPhoto, uploadItem } from "./inspirationApi";
 
 const item: InspirationItem = {
   id: "item", wedding_id: "wedding", board_id: "board", storage_path: "wedding/board/item.jpg",
@@ -34,7 +34,8 @@ describe("recoverable inspiration storage", () => {
     mocks.from.mockReturnValue({ insert });
     mocks.storageFrom.mockReturnValue({ upload });
     vi.stubGlobal("crypto", { randomUUID: () => "item" });
-    await expect(uploadItem("wedding", "board", new Blob(["jpeg"]), { note: "", source_url: null })).rejects.toThrow();
+    await expect(uploadItem("wedding", "board", new Blob(["jpeg"]), { note: "", source_url: null }))
+      .rejects.toMatchObject({ name: "InspirationUploadError", stage: "upload" });
     expect(calls).toEqual(["reserve", "upload"]);
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ id: "item", storage_path: item.storage_path }));
     expect(upload).toHaveBeenCalledWith(item.storage_path, expect.any(Blob), expect.objectContaining({ upsert: false }));
@@ -45,7 +46,11 @@ describe("recoverable inspiration storage", () => {
     mocks.from.mockReturnValue({ insert: vi.fn(async () => ({ error: new Error("failed") })) });
     const upload = vi.fn();
     mocks.storageFrom.mockReturnValue({ upload });
-    await expect(uploadItem("wedding", "board", new Blob(), { note: "", source_url: null })).rejects.toThrow();
+    const pending = uploadItem("wedding", "board", new Blob(), { note: "", source_url: null });
+    await expect(pending)
+      .rejects.toBeInstanceOf(InspirationUploadError);
+    await expect(pending)
+      .rejects.toMatchObject({ stage: "reserve" });
     expect(upload).not.toHaveBeenCalled();
   });
 

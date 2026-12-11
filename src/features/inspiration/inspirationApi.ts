@@ -3,6 +3,13 @@ import type { InspirationBoard, InspirationItem, ItemDetails } from "./types";
 
 const bucket = () => requireSupabase().storage.from("inspiration");
 
+export class InspirationUploadError extends Error {
+  constructor(readonly stage: "reserve" | "upload") {
+    super(`Inspiration ${stage} failed`);
+    this.name = "InspirationUploadError";
+  }
+}
+
 export async function fetchBoards(weddingId: string): Promise<InspirationBoard[]> {
   const { data, error } = await requireSupabase().from("inspiration_boards").select("*")
     .eq("wedding_id", weddingId).order("created_at", { ascending: false });
@@ -33,10 +40,18 @@ export async function fetchItems(weddingId: string, boardId: string): Promise<In
 export async function uploadItem(weddingId: string, boardId: string, photo: Blob, details: ItemDetails): Promise<void> {
   const id = crypto.randomUUID();
   const storage_path = `${weddingId}/${boardId}/${id}.jpg`;
-  const { error } = await requireSupabase().from("inspiration_items")
-    .insert({ id, wedding_id: weddingId, board_id: boardId, storage_path, ...details });
-  if (error) throw error;
-  await uploadReservedPhoto(storage_path, photo);
+  try {
+    const { error } = await requireSupabase().from("inspiration_items")
+      .insert({ id, wedding_id: weddingId, board_id: boardId, storage_path, ...details });
+    if (error) throw error;
+  } catch {
+    throw new InspirationUploadError("reserve");
+  }
+  try {
+    await uploadReservedPhoto(storage_path, photo);
+  } catch {
+    throw new InspirationUploadError("upload");
+  }
 }
 
 export async function uploadReservedPhoto(storagePath: string, photo: Blob): Promise<void> {
