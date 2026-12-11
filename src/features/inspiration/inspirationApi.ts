@@ -4,9 +4,12 @@ import type { InspirationBoard, InspirationItem, ItemDetails } from "./types";
 const bucket = () => requireSupabase().storage.from("inspiration");
 
 export class InspirationUploadError extends Error {
-  constructor(readonly stage: "reserve" | "upload") {
+  readonly stage: "reserve" | "upload";
+
+  constructor(stage: "reserve" | "upload") {
     super(`Inspiration ${stage} failed`);
     this.name = "InspirationUploadError";
+    this.stage = stage;
   }
 }
 

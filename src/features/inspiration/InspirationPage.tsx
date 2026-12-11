@@ -200,9 +200,9 @@ function Gallery({ weddingId, board, onRename, onDelete, onBusyChange }: { weddi
       } catch (caught) {
         if (caught instanceof InspirationUploadError && caught.stage === "upload") {
           hasReservedUploadFailure = true;
-          failures.push(`${file.name}: Das Bild wurde nicht in Supabase gespeichert. Prüfe die Inspiration-Migration, deine Mitgliedschaft und die Verbindung.`);
+          failures.push(`${file.name}: Supabase hat den Bild-Upload abgelehnt. Prüfe den privaten „inspiration“-Bucket, seine Upload-Richtlinie und die 5-MB-Grenze.`);
         } else {
-          failures.push(`${file.name}: Der Eintrag konnte nicht angelegt werden. Prüfe die Inspiration-Migration, deine Mitgliedschaft und die Verbindung.`);
+          failures.push(`${file.name}: Der Eintrag konnte nicht angelegt werden. Prüfe deine Mitgliedschaft bei der ausgewählten Hochzeit und die Verbindung.`);
         }
       }
     }
